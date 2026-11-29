@@ -1,0 +1,2 @@
+{"id": "smk01_val_001", "schema_id": "smk01", "difficulty": 2, "naming": "cn", "question": "售价最高的商品叫什么名字？", "golden_sql": "SELECT \"名称\" FROM \"商品\" ORDER BY \"售价\" DESC LIMIT 1;", "repair": []}
+{"id": "smk02_val_001", "schema_id": "smk02", "difficulty": 1, "naming": "pinyin", "question": "销售部有多少名用户？", "golden_sql": "SELECT COUNT(*) FROM user_account WHERE dept = '销售部';", "repair": []}

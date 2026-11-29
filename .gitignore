@@ -1,0 +1,64 @@
+# ===== 机密：绝不提交 =====
+.env
+*.env
+!.env.example
+env.sh
+!.env.sh.example
+
+# ===== Python =====
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# ===== 模型与数据产物（大文件走 HF，不进 git）=====
+models/
+*.gguf
+*.safetensors
+*.bin
+merged/
+checkpoints/
+runs/
+wandb/
+
+# ===== 训练/评测日志与临时产物 =====
+logs/
+*.log
+.ollama/
+.tmp-dl/
+unsloth_compiled_cache/
+hf_cache/
+
+# ===== 本地沙箱数据库 =====
+*.db
+*.sqlite
+
+# ===== 数据工厂生成产物（大件；脚本与 schema 语料进 git，生成数据不上）=====
+data/out/
+
+# ===== IDE / 系统 =====
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# ===== 工具内部文件 =====
+.zcode/
+
+# ===== 本地看板（整目录不入仓库：代码+状态，含内网机器信息与本地成果记录） =====
+dashboard/
+
+# ===== 个人技能库（本地工作流程记录，不入库不推送） =====
+skills/
+
+# ===== 任务大厅本地工作目录（taskctl pull 可重建，含 base/checkpoints 大文件） =====
+task_T-*/
+
+# ===== 临时审计/实验脚本（数据会话过程产物，.tmp_* 通配各会话草稿） =====
+.tmp_*
+checking_dir/
+
+# 发布安全走查：内部运维文档（2026-11-29 走查 P0/P1）
+internal-docs/

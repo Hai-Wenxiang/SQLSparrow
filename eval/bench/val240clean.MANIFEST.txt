@@ -1,0 +1,7 @@
+{
+  "frozen_at": "2026-11-21T00:53:10",
+  "n": 240,
+  "schemas": "s0271..s0300 (30库)",
+  "sha256": "384d6b4e6e046647e01ab82f72392f5bda483ea83fa7aca319ce17dc18ba2f07",
+  "note": "现役考卷 val240clean（240题，s0271-s0300 留出30库，与 train 250 schema 零交集）。val238 退役原因：s0181-200 第四轮加题泄漏进 train。git 追踪防冲（val.jsonl 曾三次被冲）。"
+}

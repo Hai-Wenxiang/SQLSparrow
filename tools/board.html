@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>SQLSparrow · 任务大厅</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#111318;--card:#1a1d24;--border:#2a2e38;--text:#e6e8ee;--muted:#9aa0ae;
+--green:#7ad97a;--yellow:#e8c268;--blue:#6aa9e9;--red:#e07a7a;--purple:#a371f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:24px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:12.5px;color:var(--muted)}
+.bar b{color:var(--text)}
+.task{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.t{font-weight:600;font-size:14.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11.5px;border-radius:99px;padding:2px 9px;font-weight:400;white-space:nowrap}
+.b-open{background:rgba(122,217,122,.15);color:var(--green)}
+.b-claimed{background:rgba(232,194,104,.15);color:var(--yellow)}
+.b-done{background:rgba(106,169,233,.15);color:var(--blue)}
+.b-locked{background:rgba(154,160,174,.15);color:var(--muted)}
+.d{color:var(--muted);font-size:12.5px;margin-top:6px}
+.kv{margin-top:8px;font-size:12.5px;display:grid;grid-template-columns:64px 1fr;gap:3px 10px}
+.kv span{color:var(--muted)}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:12.5px;color:var(--blue)}
+pre{background:#0d0f13;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;color:var(--text)}
+</style>
+</head>
+<body>
+<h1>🗂 SQLSparrow · 任务大厅</h1>
+<div class="sub">里程碑门槛制：目标先定，数据工厂达标才解锁训练任务 · 认领=远端原子锁（防撞车）· 三态=未接取/已接取未完成/已完成 · 只读看板，操作走 taskctl（SSH）</div>
+<div class="bar" id="probe">状态加载中…</div>
+<div class="bar" id="filters" style="gap:6px"></div>
+<div class="bar" id="kindfilters" style="gap:6px"></div>
+<div id="tasks"></div>
+<script>
+const LABEL = {open:"○ 未接取", claimed:"▶ 已接取未完成", done:"✓ 已完成", locked:"🔒 锁定", cancelled:"✂ 已取消"};
+const BCLS  = {open:"b-open", claimed:"b-claimed", done:"b-done", locked:"b-locked", cancelled:"b-locked"};
+const FILTERS = [["all","全部"],["open","○ 可领"],["claimed","▶ 进行中"],["done","✓ 已完成"],["locked","🔒 锁定"],["cancelled","✂ 已取消"]];
+const KINDS = [["all","全部类型"],["train","训练"],["eval","评测"],["experiment","实验"],["analysis","分析"],["content","内容"],["infra","工程"],["export","导出"]];
+let lastTasks = [], curFilter = "all", curKind = "all";
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function chip(label, on, onclick, n){
+  const style = on ? "background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:600"
+                   : "background:none;border:1px solid transparent;color:var(--muted)";
+  return `<button style="${style};border-radius:99px;padding:4px 12px;font-size:12.5px;cursor:pointer" onclick="${onclick}">${label} ${n??""}</button>`;
+}
+function renderFilters(){
+  document.getElementById("filters").innerHTML = FILTERS.map(([k,label])=>
+    chip(label, curFilter===k, `setFilter('${k}')`,
+         k==="all" ? lastTasks.length : lastTasks.filter(t=>t.status===k).length)).join("");
+  const kinds = [...new Set(lastTasks.map(t=>t.kind||"—"))];
+  document.getElementById("kindfilters").innerHTML =
+    KINDS.filter(([k])=>k==="all"||kinds.includes(k)).map(([k,label])=>
+      chip(label, curKind===k, `setKind('${k}')`,
+           k==="all" ? lastTasks.length : lastTasks.filter(t=>(t.kind||"—")===k).length)).join("");
+}
+function setKind(k){ curKind = k; renderFilters(); renderTasks(); }
+function setFilter(k){ curFilter = k; renderFilters(); renderTasks(); }
+function renderTasks(){
+  let list = curFilter==="all" ? lastTasks : lastTasks.filter(t=>t.status===curFilter);
+  if (curKind!=="all") list = list.filter(t=>(t.kind||"—")===curKind);
+  document.getElementById("tasks").innerHTML = list.length ? list.map(t=>{
+    const c=t.claim;
+    const claimLine = c ? `<div class="d">👤 ${esc(c.who||"?")} @ ${esc(c.machine||"?")} · ${esc(c.claimed_at||"")}${t.done_at?` · 完成于 ${esc(t.done_at)}`:""}</div>` : "";
+    return `<div class="task">
+      <div class="t">${esc(t.id)} <span class="badge ${BCLS[t.status]}">${LABEL[t.status]||t.status}</span> ${esc(t.title)}</div>
+      ${t.status==="locked"&&t.gate_why?`<div class="d">🔒 ${esc(t.gate_why)}</div>`:""}
+      ${claimLine}
+      <div class="kv">
+        <span>设备需求</span><b>${esc(t.device?.gpu||"")}${t.device?.ram?` · RAM ${esc(t.device.ram)}`:""}${t.device?.disk?` · 磁盘 ${esc(t.device.disk)}`:""}</b>
+        <span>预计耗时</span><b>${Object.entries(t.eta||{}).map(([k,v])=>`${esc(k)}: ${esc(v)}`).join(" · ")||"—"}</b>
+        <span>交付物</span><b>${esc(t.deliverable||"—")}</b>
+      </div>
+      <details><summary>怎么跑</summary><pre>${esc(t.run||"")}${t.notes?`\n\n备注：${t.notes}`:""}</pre></details>
+    </div>`;
+  }).join("") : `<div class="task"><div class="d">该状态下暂无任务</div></div>`;
+}
+function load(){
+fetch("./tasks-state.json",{cache:"no-store"}).then(r=>r.json()).then(st=>{
+  const p=st.probe||{};
+  document.getElementById("probe").innerHTML =
+    `探针 @ <b>${esc(p.probed_at||"—")}</b>（${esc(st.probe_source||"")}）：train <b>${p.train_count??"—"}</b> 条 · val <b>${p.val_count??"—"}</b> 条 · schema <b>${p.schema_count??"—"}</b> 个 · 状态刷新于 <b>${esc(st.state_at||"—")}</b>（20s 自动重载）`;
+  lastTasks = st.tasks||[];
+  renderFilters();
+  renderTasks();
+}).catch(e=>{
+  document.getElementById("probe").textContent = "状态加载失败（tasks-state.json 缺失或不可达）："+e;
+});
+}
+load();
+setInterval(load, 20000);
+</script>
+</body>
+</html>

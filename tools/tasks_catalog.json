@@ -1,0 +1,591 @@
+{
+ "project": "SQLSparrow",
+ "policy": "训练任务=里程碑门槛制（2026-11-15 用户拍板）：目标先定（M1=5K/~300schema → M2=12K/~500 → M3=30K 条件触发），数据工厂达标才解锁接取；不得拿工厂在流数据量当目标。认领=远端 mkdir 原子锁，三态=未接取/已接取未完成/已完成，防多人撞车。任务五类=训练/评测/分析/内容/工程（后三类纯 CPU/文本，显存小或没 GPU 的机器优先领）；阿里云中继只当调度+暂存中枢（30G 余量，用完即删），训练在接取机器本地跑。评测一律用现役冻结考卷 val240clean（240 题，s0271-s0300 留出 30 库，git 追踪副本 eval/bench/val240clean_canonical.jsonl——工厂冲不掉；val238 因 s0181-200 第四轮泄漏进 train 已于 11-20 退役，历史 6 adapter 已同卷重评见 eval/results/val240clean/）。",
+ "updated_at": "2026-11-29T01:50:47",
+ "tasks": [
+  {
+   "id": "T-M1-SFT-PLAIN",
+   "title": "M1 主点 · SFT v2 无链基线（5K 快照全量）",
+   "kind": "train",
+   "gate": {
+    "type": "data_milestone",
+    "milestone": "M1",
+    "train_min": 5000,
+    "schema_min": 300
+   },
+   "device": {
+    "gpu": "≥8GB 可跑（降配档 batch1×accum4）· ≥12GB 标准（RTX 3060 级）；⚠️ 内存不能替代显存做训练（offload 慢 1-2 个数量级，见 run 降配阶梯）",
+    "ram": "≥32GB",
+    "disk": "≥40GB（权重3.4G+venv+checkpoint）",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "RTX 3060 12GB": "≈8.7h（2ep×2500步 @12.5s/it，过夜）",
+    "8GB 卡（batch1×accum4）": "≈11-13h（×1.3-1.5）",
+    "RTX 4070/5060Ti 16GB": "≈4-5h",
+    "纯CPU": "不可行"
+   },
+   "run": "【0 前置】NVIDIA GPU≥12GB · 磁盘≥40GB · Python 3.12 · 能 ssh 阿里云（Windows 原生跑 run_m1_win.py，无需 WSL2；Linux 用 run_m1.sh）。下文 <ALI_HOST> 填 .env 里的 ALI_HOST；taskctl.py 与 .env 放同一目录。\n【0.5 装环境（新电脑必做，默认啥都没有）】\n a) NVIDIA 驱动：nvidia-smi 能出表且右上角 CUDA Version ≥ 13.0（不够先升驱动，cu130 轮子要求 r580+）\n b) Python 3.12：Ubuntu 24.04 自带（缺 venv 模块就 sudo apt install -y python3.12-venv）；Windows 在 python.org 装 3.12 勾 Add to PATH（原生跑 run_m1_win.py，无需 WSL2——项目训练机器就是 Windows 3060 原生训练的实证）\n c) 训练栈（torch/trl/unsloth 等约 6GB）不用手装——run 脚本（Linux run_m1.sh / Windows run_m1_win.py）第 2 步自动建 venv 双索引装锁版。为什么双索引：锁里的 torch==2.14.1+cu130 只存在于 pytorch 官方索引，清华镜像没有 +cu130 本地版，也不许被 unsloth 偷换成 CPU 版（著名坑，脚本自带自检）\n d) 自检：.venv/bin/python -c \"import torch;print(torch.__version__,torch.cuda.is_available())\" → 须 2.14.1+cu130 True；若机器连公网镜像都不通（真·只连阿里云），找调度机器走离线 wheels 方案（docs/任务大厅.md §1.5）\n【1 认领（防撞车）】python tools/taskctl.py claim T-M1-SFT-PLAIN --who 你的名字 --machine \"如 4070笔记本\"\n【2 拉任务包】python tools/taskctl.py pull T-M1-SFT-PLAIN && cd task_T-M1-SFT-PLAIN\n【3 拉基座权重（~3.4GB，一次性）】scp -r root@<ALI_HOST>:/root/workspace/proj03/models/Qwen3-1.7B base\n【4 开训+评测一条命令（无人值守）】bash run_m1.sh plain_full（Windows 原生：python run_m1_win.py plain_full）\n  脚本自动做：三臂渲染→venv 锁版→QLoRA 2ep/batch4/seq2048→val238 冻结考卷评测→results/val238_plain_full.json\n  ⚠️ 显存不够的降配阶梯（等效 batch4 不变；内存救不了训练，别 offload）：batch4 → --batch-size 2 --grad-accum 2（~10GB，慢 ~15%）→ --batch-size 1 --grad-accum 4（~7-8GB，8GB 卡档，慢 ~25-40%）；首次降配跑完把实际显存峰值记进 notes.md\n【5 交卷】python tools/taskctl.py done T-M1-SFT-PLAIN --result-dir results/\n  必交 results/val238_plain_full.json；adapter 留本地别传（T-M1-GRPO 要用时调度机器单独安排）\n【中途放弃】python tools/taskctl.py release T-M1-SFT-PLAIN（先把踩的坑写进 results/notes.md 再放，换人少踩坑）",
+   "deliverable": "checkpoints/sft-plain_full（LoRA adapter，本地）+ results/val238_plain_full.json（EX+五级难度分层，必交）",
+   "notes": "✅ 已交卷（11-18）：7022 快照拆 3 夜 9.4h，val238 EX=73.5%（+8.0pp vs v1.5），拼音 71.3%，修复 94.7%——scaling 第三点。adapter=sft-plain_full（GRPO v2 基座）。"
+  },
+  {
+   "id": "T-M1-SFT-CHAIN",
+   "title": "M1 消融臂 · 带推理链 SFT（同快照 reasoning 子集）",
+   "kind": "train",
+   "gate": {
+    "type": "data_milestone",
+    "milestone": "M1",
+    "train_min": 5000,
+    "schema_min": 300
+   },
+   "device": {
+    "gpu": "≥8GB 可跑（降配档 batch1×accum4）· ≥12GB 标准；⚠️ 内存不能替代显存做训练（offload 慢 1-2 个数量级）",
+    "ram": "≥32GB",
+    "disk": "≥40GB",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "RTX 3060 12GB": "≈5-6h（reasoning 子集约六成）",
+    "8GB 卡（batch1×accum4）": "≈7-8h",
+    "RTX 4070/5060Ti 16GB": "≈3h",
+    "纯CPU": "不可行"
+   },
+   "run": "【0 前置】NVIDIA GPU≥12GB · 磁盘≥40GB · Python 3.12 · 能 ssh 阿里云（Windows 原生跑 run_m1_win.py，无需 WSL2；Linux 用 run_m1.sh）。下文 <ALI_HOST> 填 .env 里的 ALI_HOST；taskctl.py 与 .env 放同一目录。\n【0.5 装环境（新电脑必做，默认啥都没有）】\n a) NVIDIA 驱动：nvidia-smi 能出表且右上角 CUDA Version ≥ 13.0（不够先升驱动，cu130 轮子要求 r580+）\n b) Python 3.12：Ubuntu 24.04 自带（缺 venv 模块就 sudo apt install -y python3.12-venv）；Windows 在 python.org 装 3.12 勾 Add to PATH（原生跑 run_m1_win.py，无需 WSL2——项目训练机器就是 Windows 3060 原生训练的实证）\n c) 训练栈（torch/trl/unsloth 等约 6GB）不用手装——run 脚本（Linux run_m1.sh / Windows run_m1_win.py）第 2 步自动建 venv 双索引装锁版。为什么双索引：锁里的 torch==2.14.1+cu130 只存在于 pytorch 官方索引，清华镜像没有 +cu130 本地版，也不许被 unsloth 偷换成 CPU 版（著名坑，脚本自带自检）\n d) 自检：.venv/bin/python -c \"import torch;print(torch.__version__,torch.cuda.is_available())\" → 须 2.14.1+cu130 True；若机器连公网镜像都不通（真·只连阿里云），找调度机器走离线 wheels 方案（docs/任务大厅.md §1.5）\n【1 认领（防撞车）】python tools/taskctl.py claim T-M1-SFT-CHAIN --who 你的名字 --machine \"如 4070笔记本\"\n【2 拉任务包】python tools/taskctl.py pull T-M1-SFT-CHAIN && cd task_T-M1-SFT-CHAIN\n【3 拉基座权重（~3.4GB，一次性）】scp -r root@<ALI_HOST>:/root/workspace/proj03/models/Qwen3-1.7B base\n【4 开训+评测一条命令（无人值守）】bash run_m1.sh chain_sub（Windows 原生：python run_m1_win.py chain_sub）\n  本臂特点：渲染器自动只取带 reasoning 的子集（约六成），assistant=推理链+```sql``` 围栏金标——这就是「带推理链」\n  脚本自动做：三臂渲染→venv 锁版→QLoRA 2ep/batch4/seq2048→val238 冻结考卷评测→results/val238_chain_sub.json\n  ⚠️ 显存不够的降配阶梯（等效 batch4 不变；内存救不了训练，别 offload）：batch4 → --batch-size 2 --grad-accum 2（~10GB，慢 ~15%）→ --batch-size 1 --grad-accum 4（~7-8GB，8GB 卡档，慢 ~25-40%）；首次降配跑完把实际显存峰值记进 notes.md\n【5 交卷】python tools/taskctl.py done T-M1-SFT-CHAIN --result-dir results/\n  必交 results/val238_chain_sub.json；adapter 留本地别传\n【中途放弃】python tools/taskctl.py release T-M1-SFT-CHAIN（先把踩的坑写进 results/notes.md 再放）",
+   "deliverable": "checkpoints/sft-chain_sub（本地）+ results/val238_chain_sub.json（必交）",
+   "notes": "与 T-M1-SFT-PLAIN-SUB 构成严格配对（同子集同考卷，唯一差异=推理链）。结论决定 M2 及 v0.2 是否带链。"
+  },
+  {
+   "id": "T-M1-SFT-PLAIN-SUB",
+   "title": "M1 消融对照臂 · 链子集×无链渲染",
+   "kind": "train",
+   "gate": {
+    "type": "task_done",
+    "tasks": [
+     "T-M1-SFT-PLAIN",
+     "T-M1-SFT-CHAIN"
+    ]
+   },
+   "device": {
+    "gpu": "≥8GB 可跑（降配档 batch1×accum4）· ≥12GB 标准；⚠️ 内存不能替代显存做训练（offload 慢 1-2 个数量级）",
+    "ram": "≥32GB",
+    "disk": "≥40GB",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "RTX 3060 12GB": "≈5-6h",
+    "8GB 卡（batch1×accum4）": "≈7-8h",
+    "RTX 4070/5060Ti 16GB": "≈3h",
+    "纯CPU": "不可行"
+   },
+   "run": "【0 前置】解锁条件：T-M1-SFT-PLAIN 与 T-M1-SFT-CHAIN 都已 ✓（大厅看完成人与时间）——它们完成后本任务自动从🔒变○。设备同常规训练任务：GPU≥8GB（降配档）· ≥12GB 标准 · 磁盘≥40GB · Python 3.12 · 能 ssh 阿里云。下文 <ALI_HOST> 填 .env 里的 ALI_HOST。\n【0.5 装环境（新电脑必做，默认啥都没有）】\n a) NVIDIA 驱动：nvidia-smi 能出表且右上角 CUDA Version ≥ 13.0（不够先升驱动，cu130 轮子要求 r580+）\n b) Python 3.12：Ubuntu 24.04 自带（缺 venv 模块就 sudo apt install -y python3.12-venv）；Windows 在 python.org 装 3.12 勾 Add to PATH（原生跑 run_m1_win.py，无需 WSL2——项目训练机器就是 Windows 3060 原生训练的实证）\n c) 训练栈（torch/trl/unsloth 等约 6GB）不用手装——run 脚本（Linux run_m1.sh / Windows run_m1_win.py）第 2 步自动建 venv 双索引装锁版。为什么双索引：锁里的 torch==2.14.1+cu130 只存在于 pytorch 官方索引，清华镜像没有 +cu130 本地版，也不许被 unsloth 偷换成 CPU 版（著名坑，脚本自带自检）\n d) 自检：.venv/bin/python -c \"import torch;print(torch.__version__,torch.cuda.is_available())\" → 须 2.14.1+cu130 True；若机器连公网镜像都不通（真·只连阿里云），找调度机器走离线 wheels 方案（docs/任务大厅.md §1.5）\n【1 认领（防撞车）】python tools/taskctl.py claim T-M1-SFT-PLAIN-SUB --who 你的名字 --machine \"如 4070笔记本\"\n【2 拉任务包】python tools/taskctl.py pull T-M1-SFT-PLAIN-SUB && cd task_T-M1-SFT-PLAIN-SUB\n【3 拉基座权重（~3.4GB，一次性）】scp -r root@<ALI_HOST>:/root/workspace/proj03/models/Qwen3-1.7B base\n【4 开训+评测一条命令（无人值守）】bash run_m1.sh plain_sub（Windows 原生：python run_m1_win.py plain_sub）\n  本臂特点：与 chain_sub 完全同一 reasoning 子集，但 assistant=```sql``` 围栏金标、无推理链——它和 chain_sub 的 EX 差 = 推理链净效应（2.4 消融的正式结论）\n  脚本自动做：三臂渲染→venv 锁版→QLoRA 2ep/batch4/seq2048→val238 冻结考卷评测→results/val238_plain_sub.json\n  ⚠️ 显存不够的降配阶梯（等效 batch4 不变；内存救不了训练，别 offload）：batch4 → --batch-size 2 --grad-accum 2（~10GB，慢 ~15%）→ --batch-size 1 --grad-accum 4（~7-8GB，8GB 卡档，慢 ~25-40%）；首次降配跑完把实际显存峰值记进 notes.md\n【5 交卷】python tools/taskctl.py done T-M1-SFT-PLAIN-SUB --result-dir results/\n  必交 results/val238_plain_sub.json；adapter 留本地别传\n【中途放弃】python tools/taskctl.py release T-M1-SFT-PLAIN-SUB（先把踩的坑写进 results/notes.md 再放）",
+   "deliverable": "checkpoints/sft-plain_sub（本地）+ results/val238_plain_sub.json（必交）",
+   "notes": "✅ 已交卷（11-20）：val240clean EX=73.75%（177/240，pinyin 77.1%、修复 92.5%）——三臂最高。消融判定：plain_sub 73.75% vs chain_sub 72.92% → 推理链净效应 -0.8pp（噪声内）→ 2.4 收官，M2/v0.2 采无链渲染（省 ~60% token）。"
+  },
+  {
+   "id": "T-M1-GRPO",
+   "title": "M1 · 难题池 + GRPO 500 步（SFT v2 基座）",
+   "kind": "train",
+   "gate": {
+    "type": "task_done",
+    "tasks": [
+     "T-M1-SFT-PLAIN"
+    ]
+   },
+   "device": {
+    "gpu": "≥8GB 贴边可行（batch1×accum8 实测峰值 7.7GB，3060）· ≥12GB 舒服；logits 显存刚性，无更低降配空间",
+    "ram": "≥32GB",
+    "disk": "≥40GB",
+    "net": "能 SSH 阿里云 + 部署服务器可选"
+   },
+   "eta": {
+    "RTX 3060 12GB": "难题池 ~0.5h + GRPO 500 步 ≈4.6h（33s/步）",
+    "8GB 卡（batch1×accum8 贴边）": "≈5.5-6.5h（峰值 7.7GB，留 10% 余量）",
+    "RTX 4070/5060Ti 16GB": "≈2.5-3h"
+   },
+   "run": "【0 前置】T-M1-SFT-PLAIN 已 ✓（用其 adapter 当起点）；⚠️ 必须 batch1×accum8——长 schema prompt（3-4K token）的 logits [8,T,151668]≈9.8GB 会撑爆 12GB 卡（11-15 夜实测事故）。\n【0.5 装环境（新电脑必做）】\n a) NVIDIA 驱动：nvidia-smi 出表且 CUDA Version ≥ 13.0；Python 3.12 + venv 模块（Ubuntu 缺就 sudo apt install -y python3.12-venv）；Windows 原生直接跑（项目 GRPO 就是 Windows 3060 原生验证的，无需 WSL2）\n b) 训练栈同 M1 SFT：包内脚本自动建 venv 双索引装锁版（torch==2.14.1+cu130 只在 pytorch 官方索引有，清华镜像没有也不许用 CPU 版）\n c) 自检：.venv/bin/python -c \"import torch;print(torch.__version__,torch.cuda.is_available())\" → 须 2.14.1+cu130 True\n【1 认领+拉包】claim T-M1-GRPO → pull T-M1-GRPO（任务包在 M1 SFT 完成后由调度机器现做上传，含当时的难题池脚本与说明）\n【2 包内 README_RUN.md 是唯一权威步骤】，流程概览：\n  a) 拿 PLAIN 的 adapter（调度机器协调，或包内自带）+ 基座权重 scp root@<ALI_HOST>:/root/workspace/proj03/models/Qwen3-1.7B base\n  b) 建难题池：train 贪心必错的直答子集（~0.5h）\n  c) GRPO 500 步：train/grpo.py --grad-accum 8 --save-steps 100（3060≈4.6h 过夜）\n  d) 出图：python train/monitor.py（奖励曲线/零方差组占比/失败签名 → curves.png）\n【3 交卷】done T-M1-GRPO --result-dir results/（必交 curves.png + log_history.json + reward hacking 案例记录）",
+   "deliverable": "grpo-m1 adapter + 奖励曲线 curves.png + log_history.json + reward hacking 案例记录",
+   "notes": "▶ 进行中（11-18 起远端 GPU 机 5060Ti）：难题池+GRPO 500 步；产出奖励曲线/reward hacking 案例（3.3 正式素材）。"
+  },
+  {
+   "id": "T-M1-GGUF",
+   "title": "M1 · 正式 GGUF 导出 + 服务器部署",
+   "kind": "export",
+   "gate": {
+    "type": "task_done",
+    "tasks": [
+     "T-M1-SFT-PLAIN"
+    ]
+   },
+   "device": {
+    "gpu": "无 GPU 也可（纯 CPU 链路）；6GB 卡跑部署自检也行（ollama 自动 GPU/内存分层）",
+    "ram": "≥16GB",
+    "disk": "≥20GB",
+    "net": "能 SSH 阿里云 + 部署服务器"
+   },
+   "eta": {
+    "纯CPU": "≈2-4h（merge 慢）",
+    "GPU 辅助": "≈1-1.5h（量化本身仅 15s）"
+   },
+   "run": "【0 前置】T-M1-SFT-PLAIN 已 ✓（用其 adapter）；llama.cpp 工具链位置见包内 README（本地 <data-drive>/tools/llama.cpp 已验证过全链路）。\n【0.5 装环境（新电脑必做）】\n a) 无 GPU 可跑（merge/量化全 CPU 链路），内存 ≥16GB\n b) Python 3.12 + venv 模块；torch 栈照 M1 SFT 双索引装（merge 需要 torch+peft——torch==2.14.1+cu130 只在 pytorch 官方索引有；CPU 机器可退 torch CPU 版，装包内说明的离线方式）\n c) llama.cpp 构建工具：Linux 用 sudo apt install -y build-essential cmake；Windows 原生用 VS Build Tools C++（winget 命令同 LLCPP 任务）——Windows 原生已验证（训练机器 <data-drive>/tools/llama.cpp 即 Windows 构建产物）\n d) 自检：cmake --version 过 + .venv/bin/python -c \"import torch,peft\" 过\n【1 认领+拉包】claim T-M1-GGUF → pull T-M1-GGUF（包在 M1 SFT 完成后现做，含 adapter 部署说明）\n【2 导出三步】\n  a) python export/merge_lora.py（adapter 合并进基座 → f16 完整模型 ~3.4GB）\n  b) python convert_hf_to_gguf.py（llama.cpp 包内）→ f16 GGUF\n  c) llama-quantize → Q4_K_M（量化仅 15s，产物 ~1.1GB）\n【3 部署自检】scp Q4_K_M 到部署服务器 → ollama create sparrowsql -f Modelfile → python deploy/test_ollama_chat.py（chat 路径必带 think:false + repeat_penalty=1.0，11-15 排查结论）\n【4 交卷】done T-M1-GGUF --result-dir results/（必交 Q4_K_M 文件路径 + 自检 EX 报告）\n⚠️ 预期管理：部署口径 EX 会低于 transformers 口径（llama.cpp 运行时对 Qwen3 掉 ~16pp 的既有结论），不是你做错了。",
+   "deliverable": "Q4_K_M GGUF + 部署自检 EX 报告（对齐 think:false 口径）",
+   "notes": "✅ 已交卷（11-18）：Q4_K_M 导出+服务器部署完成；GGUF 内嵌模板补丁 tools/patch_jinja.py（裸跑 UX，Modelfile 不再依赖 TEMPLATE）。"
+  },
+  {
+   "id": "T-GRPO-V2",
+   "title": "GRPO-v2 · M2 最强基座（76.2%）上的强化学习 500 步",
+   "kind": "train",
+   "gate": {
+    "type": "task_done",
+    "tasks": [
+     "T-M2-SFT"
+    ]
+   },
+   "device": {
+    "gpu": "≥8GB 可跑（batch1×accum8 贴边 ~8GB）· ≥12GB 舒服；内存不能替代显存",
+    "ram": "≥32GB",
+    "disk": "≥40GB（权重3.4G+venv+checkpoint）",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "RTX 5060Ti 16GB": "≈1h 训练 + 0.5h 评测",
+    "RTX 3060 12GB": "≈2h 训练 + 1h 评测",
+    "8GB 卡": "≈3-4h",
+    "纯CPU": "不可行"
+   },
+   "run": "【0 前置】T-M2-SFT-P1 已 ✓（其 checkpoint 就是本任务基座，包内自带）。设备：GPU≥8GB（batch1×accum8）· Python 3.12 · 能 ssh 阿里云。下文 <ALI_HOST> 填 .env 里的 ALI_HOST。\n【0.5 装环境（新电脑必做）】\n a) NVIDIA 驱动：nvidia-smi 出表且 CUDA Version ≥ 13.0；Python 3.12 + venv 模块\n b) 训练栈不用手装——包内 README_RUN_GRPOV2.md 给了双索引命令（torch==2.14.1+cu130 只在 pytorch 官方索引有，不许被偷换成 CPU 版，自检内置）\n c) 自检：.venv 里 python -c \"import torch;print(torch.__version__,torch.cuda.is_available())\" → 2.14.1+cu130 True\n【1 认领】python tools/taskctl.py claim T-GRPO-V2 --who 你的名字 --machine \"如 4070笔记本\"\n【2 拉包+权重】python tools/taskctl.py pull T-GRPO-V2 && cd task_T-GRPO-V2\n  包内自带 M2 adapter（base_adapter/）+ 难题池 6414 条 + 训练/监控/评测三件套——只缺基座权重：\n  scp -r root@<ALI_HOST>:/root/workspace/proj03/models/Qwen3-1.7B base\n【3 训练 500 步（无人值守）】按包内 README_RUN_GRPOV2.md 第 3 步命令（batch1×accum8 必须；5060Ti≈1h，3060≈2h）\n【4 监控+评测】monitor.py 出 curves.png（熵/零方差组/奖励三指标）→ runner.py 跑 val240clean 冻结考卷\n【5 交卷】python tools/taskctl.py done T-GRPO-V2 --result-dir results/\n  必交 results/val240clean_grpo_v2.json + curves.png + log_history.json + notes.md（按 README 判读模板写增益结论）\n【中途放弃】python tools/taskctl.py release T-GRPO-V2",
+   "deliverable": "results/val240clean_grpo_v2.json + curves.png + log_history.json + notes.md（增益判读）",
+   "notes": "✅ 已收官（11-28）：val240clean EX=75.8% vs M2 基座 76.2% → RL 净效应 -0.4pp（噪声内）——与 M1-GRPO +0.9pp 构成两点对照：RL 增益随基座变强递减至噪声，大剂量 GRPO 不再排期（如实进模型卡）。坑待回填：grpo.py --max-hours 失效（见 T-ENG-GRPO-MAXHOURS）。"
+  },
+  {
+   "id": "T-M3-SFT",
+   "title": "M3 · SFT v4（30K 快照 → val240clean 评测，scaling 收官点）",
+   "kind": "train",
+   "gate": {
+    "type": "data_milestone",
+    "milestone": "M3",
+    "train_min": 30000,
+    "schema_min": 500
+   },
+   "device": {
+    "gpu": "≥8GB 可跑（降配档）· ≥12GB 标准（推荐 3060 级以上，全程 52h 级）",
+    "ram": "≥32GB",
+    "disk": "≥60GB",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "RTX 3060 12GB": "总 ≈52h（2ep=15000 步）",
+    "RTX 4070/5060Ti 16GB": "总 ≈26-30h",
+    "8GB 卡": "不建议（70h+）",
+    "纯CPU": "不可行"
+   },
+   "run": "【0 前置】conf-006 已拍板触发（11-25）；数据门槛已达标（train 31866、schema 540）。设备：GPU≥8GB（降配档）· ≥12GB 标准 · Python 3.12 · 能 ssh 阿里云（Windows 原生 run_m1_win.py / Linux run_m1.sh）。下文 <ALI_HOST> 填 .env 里的 ALI_HOST。\n【0.5 装环境（新电脑必做）】\n a) NVIDIA 驱动：nvidia-smi 出表且 CUDA Version ≥ 13.0；Python 3.12 + venv（Ubuntu 缺就 sudo apt install -y python3.12-venv；Windows python.org 装 3.12 勾 Add to PATH，原生跑 run_m1_win.py）\n b) 训练栈不用手装——run 脚本自动建 venv 双索引装锁版（torch==2.14.1+cu130 只在 pytorch 官方索引有，不许被偷换成 CPU 版，自检内置）\n c) 自检：.venv 里 python -c \"import torch;print(torch.__version__,torch.cuda.is_available())\" → 2.14.1+cu130 True\n d) 节奏自定：机器连跑几夜、何时停车续跑（--max-hours/--resume）都是你自己的执行安排——包内 README_RUN.md「分段跑」章节是参考不是强制\n【1 认领】python tools/taskctl.py claim T-M3-SFT --who 你的名字 --machine \"如 4070笔记本\"\n【2 拉包+权重】python tools/taskctl.py pull T-M3-SFT && cd task_T-M3-SFT\n  30K 冻结快照（MANIFEST.txt 含条数与 sha256，校验不一致禁止开训）\n  scp -r root@<ALI_HOST>:/root/workspace/proj03/models/Qwen3-1.7B base\n【3 训练+评测】bash run_m1.sh plain_full（Windows：python run_m1_win.py plain_full）\n  ⚠️ 长跑建议：中途中断/主动分段都行——包内 README_RUN.md「分段跑」章节（--max-hours 停车 + --resume 续，checkpoint 含优化器状态无损续跑）；是否分段、每段多久，由你按机器与排期决定\n  ⚠️ OOM 降配阶梯：--batch-size 2 --grad-accum 2（~10GB）/ --batch-size 1 --grad-accum 4（~8GB）\n【4 交卷】python tools/taskctl.py done T-M3-SFT --result-dir results/\n  必交 results/val240clean_plain_full.json（评测脚本自动跑）；adapter 留本地\n【中途放弃】python tools/taskctl.py release T-M3-SFT（checkpoint 别删，把进度写进 results/notes.md）",
+   "deliverable": "sft-m4 adapter（本地）+ results/val240clean_plain_full.json（必交）",
+   "notes": "conf-006 拍板触发（11-25，推荐项：scaling 是发布叙事核心资产）。同卷序列参照：v15 65.4% / M1 71.2% / M2 76.2%，斜率保持则 M3 预期 ~82.7%（保守 78-80%）——出分即 scaling 收官 + v0.3 候选模型。发车包已上传（31866 快照，考卷 sha 384d6b4e 实证）。消融结论（链无增益）→ 本任务采无链渲染。"
+  },
+  {
+   "id": "T-M2-SFT",
+   "title": "M2 · SFT v3（12K 快照 → val240clean 评测）",
+   "kind": "train",
+   "gate": {
+    "type": "data_milestone",
+    "milestone": "M2",
+    "train_min": 12000,
+    "schema_min": 500
+   },
+   "device": {
+    "gpu": "≥8GB 可跑（降配档 batch1×accum4）· ≥12GB 标准；内存不能替代显存做训练",
+    "ram": "≥32GB",
+    "disk": "≥40GB",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "RTX 3060 12GB": "总 ≈21h（2ep=6000 步）",
+    "RTX 4070/5060Ti 16GB": "总 ≈10-12h",
+    "8GB 卡": "总 ≈28-32h",
+    "纯CPU": "不可行"
+   },
+   "run": "【状态】✅ 已完成（2026-11-23）：13209 快照 6000 步一次跑完，val240clean EX=76.2%（五点同卷 37.5→51.2→65.4→71.2→76.2），拼音 80.2% 反转最强项；斜率 5.5pp/翻倍 → M3 已触发（conf-006）。本条目保留为任务记录与 M3 的参照系。\n【历史 run（供复现）】claim → pull → scp 拉基座权重 → bash run_m1.sh plain_full → done --result-dir results/",
+   "deliverable": "sft-plain_full adapter（M2 76.2%）+ results/val240clean_m2.json",
+   "notes": "M2 收官入账 a-034；过程自纠一次 75.4% 误报（完成判定误用存在性检查），铁律入 training-gating 技能。checkpoint 在 task_T-M2-SFT-P1/checkpoints/sft-plain_full（T-GRPO-V2 的基座来源）。"
+  },
+  {
+   "id": "T-M3-SFT-CHAIN",
+   "title": "M3 消融臂 · 30K 规模推理链复核（带链 vs 无链结论的规模稳健性）",
+   "kind": "train",
+   "gate": {
+    "type": "data_milestone",
+    "milestone": "M3",
+    "train_min": 30000,
+    "schema_min": 500
+   },
+   "device": {
+    "gpu": "≥8GB 可跑（降配档）· ≥12GB 标准；内存不能替代显存做训练",
+    "ram": "≥32GB",
+    "disk": "≥40GB",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "RTX 3060 12GB": "≈10h（reasoning 子集 2ep，一夜+上午）",
+    "RTX 4070/5060Ti 16GB": "≈6-7h",
+    "8GB 卡": "≈14-16h（跨两夜，--resume 续）",
+    "纯CPU": "不可行"
+   },
+   "run": "【0 前置】M3 数据门槛已达标（train 31866≥30000、schema 540≥500）——本任务已解锁。设备：GPU≥8GB · 磁盘≥40GB · Python 3.12 · 能 ssh 阿里云（Windows 原生 run_m1_win.py / Linux run_m1.sh，无需 WSL2）。下文 <ALI_HOST> 填 .env 里的 ALI_HOST。\n【0.5 装环境（新电脑必做）】\n a) NVIDIA 驱动：nvidia-smi 出表且 CUDA Version ≥ 13.0；Python 3.12 + venv（Ubuntu 缺就 sudo apt install -y python3.12-venv）\n b) 训练栈不用手装——run 脚本自动建 venv 双索引装锁版（torch==2.14.1+cu130 只在 pytorch 官方索引有；自检内置）\n c) 自检：.venv 里 python -c \"import torch;print(torch.__version__,torch.cuda.is_available())\" → 2.14.1+cu130 True\n【1 认领】python tools/taskctl.py claim T-M3-SFT-CHAIN --who 你的名字 --machine \"如 4070笔记本\"\n【2 拉包+权重】python tools/taskctl.py pull T-M3-SFT && cd task_T-M3-SFT\n  （与 M3 主点共用同一 30K 冻结快照包（T-M3-SFT.tar.gz）——铁律：同快照才可比；勿要求重新 pack）\n  scp -r root@<ALI_HOST>:/root/workspace/proj03/models/Qwen3-1.7B base\n【3 训练+评测一条命令（无人值守）】bash run_m1.sh chain_sub（Windows：python run_m1_win.py chain_sub）\n  本任务特点：30K reasoning 子集带链渲染 ×2ep——M1 规模的消融结论（链净效应 -0.8pp 噪声内）在 30K 是否依然成立\n  ⚠️ 显存降配阶梯：--batch-size 2 --grad-accum 2（~10GB）/ --batch-size 1 --grad-accum 4（~8GB）；一夜跑不完就 --max-hours 9 停车 + --resume 续\n【4 交卷】python tools/taskctl.py done T-M3-SFT-CHAIN --result-dir results/\n  必交 results/val238→240clean 评测 JSON（脚本自动命名 val240clean_chain_sub.json）；adapter 留本地\n【中途放弃】python tools/taskctl.py release T-M3-SFT-CHAIN（先把坑写进 results/notes.md）",
+   "deliverable": "checkpoints/sft-chain_sub@30K（本地）+ results/val240clean_chain_sub.json（必交）",
+   "notes": "M1 规模结论：plain_sub 73.8% vs chain_sub 72.9% → 链净效应 -0.8pp（噪声内），已采无链渲染。本任务=规模稳健性复核：若 30K 仍无增益，「推理链在两规模均无增益」成为硬结论（发布叙事加分）；若出现正增益则推翻小规模结论（更有意思的发现）。可与 M3 主点双机并行（不同臂不同机）。"
+  },
+  {
+   "id": "T-TEMP-4B-EVAL",
+   "title": "远端 GPU 机 · 4B SFT v1 val120 评分（11-15 凌晨被关机打断）",
+   "kind": "eval",
+   "gate": {
+    "type": "manual",
+    "desc": "远端 GPU 机（5060Ti 16GB）专属：4B 权重 ~8GB 超中继磁盘预算，不进大厅分发"
+   },
+   "device": {
+    "gpu": "RTX 5060Ti 16GB（指定机）",
+    "ram": "≥32GB",
+    "disk": "≥30GB",
+    "net": "Tailscale"
+   },
+   "eta": {
+    "RTX 5060Ti 16GB": "≈1h（offload 拖慢）"
+   },
+   "run": "【0 前置】远端 GPU 机开机：本地 ssh -o BatchMode=yes 远端 GPU 机（SSH 地址见私管配置）（地址见私管配置） 'nvidia-smi' 能回显才算在线（关机就先上电，Tailscale 地址（见私管配置））。\n【0.5 环境】无需安装——远端 GPU 机 venv 已装齐训练栈（torch cu130 sm_120 ✓），代码在 远端 GPU 机工作目录；只需本地 ssh 密钥互通（id_rsa 已配置）。机器专属任务，其他电脑不用申请。\n【1 确认资产在位（不受关机影响）】ssh 远端 GPU 机（SSH 地址见私管配置）（地址见私管配置） 'ls 远端 GPU 机models/Qwen3-4B 远端 GPU 机checkpoints/sft-v1-4b'\n【2 发起评分（在本地跑，远程执行）】\n  ssh 远端 GPU 机（SSH 地址见私管配置）（地址见私管配置） 'cd 远端 GPU 机工作目录 && source env.sh && .venv/bin/python eval/runner.py --backend transformers --model 远端 GPU 机models/Qwen3-4B --adapter 远端 GPU 机checkpoints/sft-v1-4b --samples data/out/val.jsonl --out results/sft-v1-4b-val120.json'\n  ⚠️ 用 nohup 后台跑+日志落盘更稳（ssh 断线不杀任务）：nohup … > eval_4b.log 2>&1 &\n【3 取回+交卷】scp 回 results/sft-v1-4b-val120.json → 本地 taskctl done T-TEMP-4B-EVAL --result-dir results/\n判读：4B SFT v1 的 val120 EX → 补齐对比表「4B+SFT」行（预期 >63.3%，否则 4B 支线价值存疑）。",
+   "deliverable": "4B SFT v1 的 val120 EX JSON → 对比表 4B+SFT 行",
+   "notes": "权重与 adapter 都在远端 GPU 机本地；val120 考卷按当时口径（11-15 之前冻结版），与 sft-v1 的 63.3% 同盘可比。显存科普：4B 评分这类【推理】可 offload 内存（device_map=auto 自动分层，慢 5-10x），但 4B 训练 15.6GB 是刚性需求、offload 硬扛天级耗时——这就是 4B 训练只能上 16G 卡的原因。"
+  },
+  {
+   "id": "T-TEMP-4B-GRPO",
+   "title": "远端 GPU 机 · 4B GRPO 冒烟（C′）",
+   "kind": "train",
+   "gate": {
+    "type": "manual",
+    "desc": "远端 GPU 机专属（4B logits 显存需求 >12GB 卡）"
+   },
+   "device": {
+    "gpu": "RTX 5060Ti 16GB（指定机）",
+    "ram": "≥32GB",
+    "disk": "≥30GB",
+    "net": "Tailscale"
+   },
+   "eta": {
+    "RTX 5060Ti 16GB": "冒烟 ~1h（batch2×accum4）"
+   },
+   "run": "【0 前置】T-TEMP-4B-EVAL 已 ✓ 且远端 GPU 机在线。\n【0.5 环境】无需安装——远端 GPU 机 venv 已装齐（训练栈+GRPO 依赖），任务就是 ssh 发起命令看日志。\n【1 冒烟命令（本地发起）】ssh 远端 GPU 机（SSH 地址见私管配置）（地址见私管配置） 'cd 远端 GPU 机工作目录 && source env.sh && nohup .venv/bin/python train/grpo.py --model 远端 GPU 机models/Qwen3-4B --adapter 远端 GPU 机checkpoints/sft-v1-4b --batch-size 2 --grad-accum 4 --num-generations 8 --max-steps 30 --out checkpoints/smoke-grpo-4b > grpo4b_smoke.log 2>&1 &'\n  ⚠️ batch2×accum4 是 4B 防 logits OOM 的安全配比（等 3060 上 1.7B 的 batch1×accum8 教训）；显存 >15GB 就改 batch1×accum8。\n【2 观察指标】tail -f grpo4b_smoke.log：奖励 std>0、无 OOM、步速稳定 → 30 步收工\n【3 交卷】把 log 摘录与显存峰值（nvidia-smi）写成 results/4b_grpo_smoke.md → done T-TEMP-4B-GRPO",
+   "deliverable": "4B GRPO 可行性结论 + 显存画像（md 报告）",
+   "notes": "冒烟验证不追增益；正式 4B GRPO 等 M1 数据点的难题池。"
+  },
+  {
+   "id": "T-TEMP-2B-SFT",
+   "title": "远端 GPU 机 · Qwen3.5-2B SFT v1（D′ 支线）",
+   "kind": "train",
+   "gate": {
+    "type": "manual",
+    "desc": "远端 GPU 机专属；2B 支线投入价值待 M1 对比后定（conf-005）"
+   },
+   "device": {
+    "gpu": "RTX 5060Ti 16GB（指定机）",
+    "ram": "≥32GB",
+    "disk": "≥30GB",
+    "net": "Tailscale"
+   },
+   "eta": {
+    "RTX 5060Ti 16GB": "≈2-3h（1.33 it/s，1074 步）"
+   },
+   "run": "【0 前置】conf-005 支线已放行（等 M1 出对比后再开）；QLoRA 可训性已验证（04:05 冒烟零故障）。\n【0.5 环境】无需安装——远端 GPU 机 venv 已装齐训练栈，Qwen3.5-2B 权重在 远端 GPU 机models/ 不受关机影响。\n【1 训练命令（本地发起，sft-v1.5 同配方换基座）】\n  ssh 远端 GPU 机（SSH 地址见私管配置）（地址见私管配置） 'cd 远端 GPU 机工作目录 && source env.sh && nohup .venv/bin/python train/sft.py --model 远端 GPU 机models/Qwen_Qwen3.5-2B --data data/out/train.jsonl --corpus-dir data/schemas/corpus --out checkpoints/sft-2b --epochs 2 --batch-size 4 --seq-len 2048 > sft2b.log 2>&1 &'\n【2 评测】训完同机跑 val240clean（runner.py --adapter checkpoints/sft-2b），与 1.7B 的 65.5% 同考卷对比\n【3 交卷】done T-TEMP-2B-SFT --result-dir results/（val240clean_2b.json + 训练 loss 摘录）",
+   "deliverable": "2B SFT v1 adapter + results/val238_2b.json（双基座对比行）",
+   "notes": "2B 零样本弱于 1.7B（31.7% vs 38.3%）——看 SFT 后能不能翻盘，翻不了盘支线关掉。"
+  },
+  {
+   "id": "T-EXP-LLCPP",
+   "title": "llama.cpp 版本对照实验：定位部署掉 ~16pp 的根因",
+   "kind": "experiment",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无 GPU 可跑（1.7B Q4 CPU 推理）；显存不足无所谓——llama.cpp 自动 GPU/内存分层，卡小只影响速度；系统 Linux x64 / Windows 10+ 原生 / WSL2 三选一（Windows 原生要装 CMake+VS Build Tools C++，~7GB）",
+    "ram": "≥8GB",
+    "disk": "≥8GB",
+    "net": "能 SSH 阿里云（GitHub 不可达没关系，两版源码已打进任务包）"
+   },
+   "eta": {
+    "CPU（Linux/WSL2）": "≈2-4h（val238×两版，含一次性构建 10-20min）",
+    "CPU（Windows 原生）": "≈2.5-4.5h（MSVC 构建略慢 20-40min）",
+    "有 GPU": "≈1h"
+   },
+   "run": "【0 前置】系统三选一：Linux x64 / Windows 10+ 原生 / WSL2（Windows 原生用 run_llcpp_win.py，无需 WSL）· Python 3.10+ 带 venv 模块（Ubuntu 缺就 sudo apt install -y python3 python3-venv；Windows 装 python.org 3.12 勾 Add to PATH）· 磁盘≥10GB · 能 SSH 阿里云且 pypi 清华镜像可达（GitHub 不可达没关系，两版源码已打进任务包）。下文 <ALI_HOST> 填 .env 里的 ALI_HOST。\n【0.5 装环境（新电脑必做）】\n a) 构建工具：Linux/WSL2 用 sudo apt install -y build-essential cmake unzip；Windows 原生用 VS Build Tools C++（winget 命令见【3·Windows】，llama.cpp 源码构建，一次性 ~10-20min）\n b) Python 依赖不用手装：run_llcpp.sh（Linux）/ run_llcpp_win.py（Windows）自动建 venv 装包内 requirements_llcpp.txt（transformers+tokenizers，约 50MB——只要 tokenizer 渲染，不装训练栈，无 torch）\n c) 自检：venv 里 python -c \"import transformers;print(transformers.__version__)\" 出版本号即 OK（venv 路径 Linux 是 .venv/bin/，Windows 是 .venv\\Scripts\\）\n【1 认领】python tools/taskctl.py claim T-EXP-LLCPP --who 你的名字 --machine \"如 i5笔记本\"\n【2 拉包（1.09GB，含两版源码+GGUF+评测器）】python tools/taskctl.py pull T-EXP-LLCPP && cd task_T-EXP-LLCPP\n【3 一键跑·Linux/WSL2】sudo apt install -y build-essential cmake && bash run_llcpp.sh\n  脚本自动：venv（只装 transformers，不装训练栈）→ 解两版源码 → cmake 构建 llama-server（一次性 ~10-20min）→ 各起服务跑 val238（贪心+raw prompt，模板层变量已排除）→ results/llcpp_compare.json\n  CPU 全程 2-4h；有 CUDA 想加速自行 cmake -DGGML_CUDA=ON 重编。\n【3 一键跑·Windows 原生（无需 WSL）】前置装 CMake+VS Build Tools C++ 工作负载：\n  winget install Microsoft.VisualStudio.2022.BuildTools --override \"--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended\"\n  然后 python run_llcpp_win.py   # 同样一键：解源码 → MSVC 构建两版（首次 ~20-40min）→ 起服务跑 val238 → 对比\n  （口径与 Linux 版完全一致：贪心+raw prompt+冻结考卷，结果可横向对比；复用上次构建加 --skip-build）\n【4 交卷】python tools/taskctl.py done T-EXP-LLCPP --result-dir results/（必交 results/llcpp_compare.json）\n【判读】新版 EX 显著升 → 掉 16pp 是运行时 bug 实锤（上游 issue 素材，交调度机器）；两版都掉 → Qwen3 架构实现问题，issue 换角度写。",
+   "deliverable": "results/llcpp_compare.json：新旧 build 的 EX 对比 + delta_pp + build 信息",
+   "notes": "背景：merged-fp16@transformers 64.2% vs GGUF 后 43-47%，转换管线无辜。开源贡献候选任务。"
+  },
+  {
+   "id": "T-DOC-LLCPP-ISSUE",
+   "title": "llama.cpp 上游 issue：Qwen3 运行时系统性掉分报告",
+   "kind": "content",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "写草稿不需要 GitHub（协作者不可达也没关系，调度机器代发）"
+   },
+   "eta": {
+    "任意机器": "≈1-2h"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-DOC-LLCPP-ISSUE --who 名字 --machine 机器\n【2 素材】服务器 results/T-EXP-LLCPP/{report.md, llcpp_compare.json}（或仓库 eval/results/llcpp-experiment/，含逐条明细）；背景 = plan p5「11-15 02:15 量化/部署大排查」注记\n【3 写 issue 草稿（中英双语，可直接贴 GitHub）】结构：环境（版本/GGUF/量化）→ 复现（GGUF + raw prompt + val238 子集最小复现，附提取脚本）→ 预期 vs 实际（transformers 64.2% vs llama.cpp 36.6%，b12377/b12391 逐条 238/238 一致排除回归）→ 已排除项（tokenizer/repeat_penalty/模板）→ 请求社区定位（如 Qwen3 架构路径的 attention/采样行为差异）\n【4 交卷】mkdir results && 放入 issue_draft.md → python tools/taskctl.py done T-DOC-LLCPP-ISSUE --result-dir results/（调度机器审后代发 ggml-org/llama.cpp）",
+   "deliverable": "issue_draft.md（中英双语，可贴 GitHub）",
+   "notes": "实验结论：b12377 与 b12391 在 val238 上 EX 逐条 238/238 完全一致（36.6%）——非版本回归，指向 Qwen3 在 llama.cpp 的系统性实现/行为差异。这是把部署掉 16pp 从「我们的问题」洗成「上游问题」的关键一步，也是项目第一个面向国际社区的贡献。"
+  },
+  {
+   "id": "T-PREP-M1CHECK",
+   "title": "M1 发车预检：pack→run_m1.sh fixtures 干跑全链路",
+   "kind": "infra",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "可选（冒烟 20 步有 GPU 更快，纯 CPU 也能验证链路）",
+    "ram": "≥16GB",
+    "disk": "≥10GB",
+    "net": "训练机器本地（要读 data/out）"
+   },
+   "eta": {
+    "无GPU": "≈1-2h",
+    "有GPU": "≈0.5-1h"
+   },
+   "run": "【0 前置】在训练机器仓库目录本地跑，不依赖数据达标。\n【0.5 环境】无需安装——训练机器 venv/GPU/依赖全就绪，这个任务就是验证打包链路本身。\n【1 认领】python tools/taskctl.py claim T-PREP-M1CHECK --who 名字 --machine 训练机器\n【2 干跑 M1 打包链】参照 tools/pack_bundles.py 的 _m1_common 手工等价：临时目录按清单拉脚本+快照+语料 → 校验 MANIFEST.txt 生成\n【3 干跑 run_m1.sh / run_m1_win.py 三臂】把 --data 换成 tests/fixtures/smoke_train.jsonl、--max-steps 20：验证 gen_render 三臂渲染 → 冒烟 20 步 → 评测链路全绿（Linux/Windows 两条驱动都要过）\n【4 发现问题就修】改 run_m1.sh / pack_bundles.py / gen_render.py，commit 记录\n【5 交卷】done T-PREP-M1CHECK --result-dir results/（必交：链路问题清单 + 修复 commit 号）\n价值：M1 达标当夜发车一把过，不把 8.7h 的夜烧在脚本低级错误上。",
+   "deliverable": "预检报告（链路问题清单+修复 commit）",
+   "notes": "任务包内容随工厂扩量不变（fixtures 冒烟），不依赖数据达标——现在就能做。"
+  },
+  {
+   "id": "T-DOC-ZHIHU",
+   "title": "知乎长文素材骨架（数据工厂+GRPO 全流程踩坑线）",
+   "kind": "content",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能 SSH 阿里云（素材已打进任务包）"
+   },
+   "eta": {
+    "任意机器": "≈1-2h"
+   },
+   "run": "【0 前置+环境】门槛最低的任务：只需 Python 3.10+（taskctl 零第三方依赖，纯 stdlib）+ 能 ssh 阿里云 + 任意文本编辑器。无 GPU/内存/磁盘要求。\n【1 认领】python tools/taskctl.py claim T-DOC-ZHIHU --who 名字 --machine 机器\n【2 拉包】python tools/taskctl.py pull T-DOC-ZHIHU && cd task_T-DOC-ZHIHU\n【3 产出】按包内 OUTLINE.md 的六章线索：读 materials/（调查报告/achievements/plan/data_board）→ 写 zhishu_draft.md（章节骨架+每节素材引用+缺什么标 TODO+3 个候选标题）。硬规矩：所有数字必须能在 materials/ 里找到出处，禁止凭记忆写。\n【4 交卷】mkdir results && cp zhishu_draft.md results/ → python tools/taskctl.py done T-DOC-ZHIHU --result-dir results/\n注意：只整理素材骨架，不写成稿不发布（发布是 6.3，等 v0.1 出了再打）。",
+   "deliverable": "zhishu_draft.md 素材骨架（不是成稿）",
+   "notes": "6.3 的提前量；章节线已按踩坑叙事排好（小模型凭什么/数据工厂/SFT scaling/GRPO/部署排查/任务大厅）。"
+  },
+  {
+   "id": "T-ANAL-M1-ERRCASE",
+   "title": "M1 错例归因：63 条错逐条分类（喂 GRPO v2 难题池 + README 失败模式）",
+   "kind": "analysis",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无——纯文本分析",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能 SSH 阿里云（素材在包内）"
+   },
+   "eta": {
+    "任意机器": "≈1.5-2.5h"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-ANAL-M1-ERRCASE --who 名字 --machine 机器\n【2 拉包】python tools/taskctl.py pull T-ANAL-M1-ERRCASE && cd task_T-ANAL-M1-ERRCASE\n  包内：errcase_input/（m1 评测逐条 238 条：ok/golden_sql/pred_sql/error/difficulty/naming/has_repair）+ corpus/（重建库执行验证用）+ 63 条错例已预筛\n【3 逐条归因】每条错例判断错误类型（schema 幻觉/聚合错/窗口用法错/时间口径/JOIN 键错/repair 反馈误导…），不确定的用包内 corpus 重建 SQLite 真执行比对\n【4 产出】errcase_m1.md：①错误类型分布表 ②每类 2-3 个代表案例（题干+金标 vs 生成）③给 GRPO v2 的难题池建议（哪类错适合进池）④给 README「失败模式」小节的素材段\n【5 交卷】python tools/taskctl.py done T-ANAL-M1-ERRCASE --result-dir results/",
+   "deliverable": "results/errcase_m1.md（错误分布+代表案例+难题池建议）",
+   "notes": "M1 锚点：val238 73.5%（175/238，63 错）。这是 GRPO v2 难题池设计和发布物「如实失败模式」的直接输入——归因质量比速度重要。"
+  },
+  {
+   "id": "T-ANAL-SCALING-CHART",
+   "title": "Scaling 曲线图：三点折线（GitHub README 首屏素材，M2/M3 可复用脚本）",
+   "kind": "analysis",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "任意机器": "≈0.5-1h"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-ANAL-SCALING-CHART --who 名字 --machine 机器\n【2 拉包】pull T-ANAL-SCALING-CHART && cd task_T-ANAL-SCALING-CHART\n  包内：data_points.json（1078→63.3%、2147→65.5%、7022→73.5%，另含拼音线 33.3/59.6/71.3 与基座线 39.5）\n【3 画图】matplotlib：横轴=训练条数（log2），纵轴=val238 EX；三条线（整体 EX/拼音 EX/基座水平虚线）+ 每点数值标注 + M2/M3 目标位置留空点（后续跑了直接补数据重跑脚本）\n  要求：中文标签、GitHub 深浅双主题下都可读、导出 PNG ≥1600px 宽\n【4 交卷】产出 scaling.png + plot_scaling.py（数据写活，M2/M3 出分后重跑即得新图）→ done T-ANAL-SCALING-CHART --result-dir results/",
+   "deliverable": "results/scaling.png + results/plot_scaling.py（数据驱动的可复用脚本）",
+   "notes": "发布物首屏候选图；拼音线是差异化叙事的关键（33→71 的断层抹平故事）。"
+  },
+  {
+   "id": "T-DOC-README-EN",
+   "title": "README 英文化（README_EN.md + 双语切换链接，v0.1 发布前置）",
+   "kind": "content",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "任意机器": "≈2-3h"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-DOC-README-EN --who 名字 --machine 机器\n【2 拉包】pull T-DOC-README-EN && cd task_T-DOC-README-EN（包内 README.md 最新版 + assets 说明）\n【3 翻译】产 README_EN.md：结构对齐中文版（定位区隔/评测表/快速开始/复现指南/失败模式）；技术术语保留原文（QLoRA/GGUF/EX），中文评测结论数字原样；语气面向 r/LocalLLaMA 读者（本地部署/小显存/可复现是他们的爽点）\n【4 双语切换】README.md 顶部加一行 [English](README_EN.md) | 简体中文；README_EN.md 反向链接\n【5 交卷】done T-DOC-README-EN --result-dir results/（README_EN.md + README.md 的切换行改动说明）",
+   "deliverable": "results/README_EN.md + 双语切换行（调度机器审后合入仓库）",
+   "notes": "6.1「双语 README 首屏三件套」的前置；英文帖（Reddit）直接引用这份译稿。"
+  },
+  {
+   "id": "T-DOC-MODELCARD",
+   "title": "HF/ModelScope 模型卡撰写（v0.1 发布 6.2 的上传件）",
+   "kind": "content",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "任意机器": "≈1-2h"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-DOC-MODELCARD --who 名字 --machine 机器\n【2 拉包】pull T-DOC-MODELCARD && cd task_T-DOC-MODELCARD（包内：评测表数字+量化口径结论+Modelfile 说明+license 信息）\n【3 写模型卡】MODEL_CARD.md：YAML 头（license: apache-2.0 / base_model / tags）→ 模型简介（一句话+三差异化）→ Quickstart（ollama run 一行 + transformers 加载代码块）→ 评测表（val238/bench-v1 双口径，如实标注）→ 限制与失败模式（拼音残留/部署口径掉分说明）→ 引用（上游 issue/相关 work）\n【4 交卷】done T-DOC-MODELCARD --result-dir results/",
+   "deliverable": "results/MODEL_CARD.md（HF/ModelScope 双站通用）",
+   "notes": "6.2 上传 HF/ModelScope 时直接贴；是 v0.1 发布三件套之外最重要的一块门面。"
+  },
+  {
+   "id": "T-DOC-REDDIT-DRAFT",
+   "title": "r/LocalLLaMA 发布帖草稿（英文，只写不发）",
+   "kind": "content",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "任意机器": "≈1-2h"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-DOC-REDDIT-DRAFT --who 名字 --machine 机器\n【2 拉包】pull T-DOC-REDDIT-DRAFT && cd task_T-DOC-REDDIT-DRAFT（包内：README_EN 译稿要点+评测数字+llama.cpp issue 链接）\n【3 写帖】reddit_post.md：标题两个候选（数据向/反直觉向）；正文 ≤400 词——hook（1.7B 打 4B/7B-coder）→ 三组硬数字 → 一行 ollama run → 失败模式如实一段 → 链接 GitHub；r/LocalLLaMA 风格=技术干货+不营销\n【4 交卷】done T-DOC-REDDIT-DRAFT --result-dir results/",
+   "deliverable": "results/reddit_post.md（含两候选标题，不发布）",
+   "notes": "6.1 英文帖卡美东周二/三上午发——草稿先行，发布时只补当天数字。"
+  },
+  {
+   "id": "T-ENG-REPRO-TEST",
+   "title": "干净环境复现验证：按文档从零装环境跑通 fixtures（lock 完整性实测）",
+   "kind": "infra",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "可选（无 GPU 也能验证装环境+golden 评测链路）",
+    "ram": "≥16GB",
+    "disk": "≥15GB",
+    "net": "能 SSH 阿里云 + pypi 可达"
+   },
+   "eta": {
+    "任意机器": "≈1-2h（大部分是 pip 时间）"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-ENG-REPRO-TEST --who 名字 --machine 机器（新协作者推荐当第一个任务——顺便走通接入流程）\n【2 严格按文档装】只允许照 docs/任务大厅.md §1.5 + 任务包 README_RUN.md §0 执行，卡在哪一步就是文档 bug\n【3 链路验证】venv 装完 → torch 自检（2.14.1+cu130 True）→ 用包内 fixtures 跑 sft.py --max-steps 5（GPU 可选；无 GPU 改跑 runner.py --selftest）→ 评测链路出 JSON\n【4 产出】repro_report.md：每步 通过/卡住 + 卡住的精确报错 + 文档该怎么改；lock 缺包/版本冲突单独列\n【5 交卷】done T-ENG-REPRO-TEST --result-dir results/（调度机器据此后补文档/lock）",
+   "deliverable": "results/repro_report.md（分步通过表+文档修订建议+lock 问题清单）",
+   "notes": "requirements.lock 生成于训练机器，从未在第二台机器验证过——这是开源前可复现性的最大未知数。你的踩坑直接变成文档修复。"
+  },
+  {
+   "id": "T-DOC-EXAM-SWITCH",
+   "title": "发布资产数字换血：4 份文档/图切 val240clean 同卷序列（含 M2 76.2%）",
+   "kind": "content",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无——纯文本+跑一个画图脚本",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能 SSH 阿里云"
+   },
+   "eta": {
+    "任意机器": "≈1-2h"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-DOC-EXAM-SWITCH --who 名字 --machine 机器\n【2 拉包】pull T-DOC-EXAM-SWITCH && cd task_T-DOC-EXAM-SWITCH\n  包内：4 份待换血资产（MODEL_CARD/README_EN/errcase/data_points；REDDIT 已随 conf-009 砍除）+ val240clean 同卷序列数字表（基座37.5/4B 51.7/v1 51.2/v15 65.4/M1 71.2/plain_sub 73.8/chain 72.9/GRPO 72.1/M2 76.2）\n【3 换血】逐文件把 val238 时代数字替换为同卷序列对应值；scaling 图改 data_points.json（overall 加 [13209, 76.2] 点）后重跑 plot_scaling.py 出新 PNG\n  硬规矩：新数字必须来自包内数字表，不许自行推算\n【4 交卷】done T-DOC-EXAM-SWITCH --result-dir results/（5 份换血后文件 + 新 PNG）",
+   "deliverable": "results/ 下 4 份换血文件 + scaling 新图",
+   "notes": "换卷（11-20）前产出的资产数字全带泄漏卷口径（MODEL_CARD 8 处/README_EN 6 处/scaling 3 处/errcase 3 处）——v0.1 发布前必须换血。REDDIT 草稿已随传播线砍除决策（conf-009）退出换血范围。一次换到位，M3 出分后只需追加一点。"
+  },
+  {
+   "id": "T-DOC-GGUF-REL",
+   "title": "发布件 GGUF：M3（81.7% 最强模型）导出 + 部署升级 + Demo GIF 录制",
+   "kind": "export",
+   "gate": {
+    "type": "task_done",
+    "tasks": [
+     "T-M3-SFT"
+    ]
+   },
+   "device": {
+    "gpu": "无 GPU 可跑（merge 全 CPU ~35min，量化仅 13.8s）",
+    "ram": "≥16GB",
+    "disk": "≥20GB",
+    "net": "能 SSH 阿里云 + 部署服务器（部署服务器或本地 Ollama）"
+   },
+   "eta": {
+    "纯CPU": "≈1-1.5h（含部署自检）"
+   },
+   "run": "【0 前置】M3 adapter 在 5060Ti 远端 GPU 机checkpoints/（T-M3-SFT 交付；调度机器协调取回或走 results/adapter/ 通道）；export/make_gguf.py + patch_jinja.py 全链路已验证（M1 版 35 分钟跑完）。\n【1 认领】python tools/taskctl.py claim T-DOC-GGUF-M2 --who 名字 --machine 机器\n【2 导出三步（在调度机器/训练机器跑，包内有清单）】export/merge_lora.py（M2 adapter→f16）→ convert_hf_to_gguf → llama-quantize Q4_K_M → tools/patch_jinja.py（内嵌模板补丁，裸跑 UX）\n【3 部署升级】scp 到部署服务器 → ollama create sparrowsql -f Modelfile → deploy/test_ollama_chat.py 自检（think:false 口径）\n【4 交卷】done T-DOC-GGUF-M2 --result-dir results/（GGUF 路径+自检 EX）",
+   "deliverable": "sparrowsql-v3-m3-Q4_K_M.gguf + 部署自检报告 + demo.gif",
+   "notes": "v0.1 发布首屏三件套之二（一行命令已就绪）。M1 版全链路 35 分钟跑通过的流水线，M2 版重跑；部署口径预期低于 transformers 口径（llama.cpp 运行时结论）。GIF 录制拆至 T-DOC-GIF-M2（等部署完成后录）。"
+  },
+  {
+   "id": "T-DOC-GIF-M2",
+   "title": "Demo GIF 录制（发布首屏演示 → docs/assets/demo.gif，当前发布模型 sparrowsql-v3-m3）",
+   "kind": "content",
+   "gate": {
+    "type": "task_done",
+    "tasks": [
+     "T-DOC-GGUF-REL"
+    ]
+   },
+   "device": {
+    "gpu": "无（demo 走 P106 服务器 Ollama 或窗口机本地 Ollama）",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能访问已部署 sparrowsql 的 demo 页面；**要人在场操作浏览器**"
+   },
+   "eta": {
+    "人在场": "≈0.5-1h"
+   },
+   "run": "【0 前置】T-DOC-GGUF-REL 完成（sparrowsql-v3-m3 已在 P106 Ollama 就位）。\n【1 认领】claim T-DOC-GIF-M2 --who 名字 --machine 机器\n【2 起 demo】deploy/app.py（ollama 模式接 sparrowsql-v3-m3，--url 指向 P106）\n【3 录制】python deploy/record_gif.py --out docs/assets/demo.gif（脚本自动走演示问答）\n【4 交卷】done T-DOC-GIF-M2 --result-dir results/（demo.gif + 一句录制说明）",
+   "deliverable": "docs/assets/demo.gif（README 首屏演示，≤10MB）",
+   "notes": "v0.1 发布首屏三件套之二的可视件。原 M2 版任务因发布模型升级至 M3（sparrowsql-v3-m3，81.7%）取消重建：录制对象随最新发布 tag 走。要人在场看浏览器；录制脚本自动演示，人只负责起停。"
+  },
+  {
+   "id": "T-ENG-GRPO-MAXHOURS",
+   "title": "修 grpo.py --max-hours 失效坑（GRPO-V2 夜跑实测踩到）",
+   "kind": "infra",
+   "gate": {
+    "type": "none"
+   },
+   "device": {
+    "gpu": "无——本地代码修复 + 快速回归（GPU 可选验证）",
+    "ram": "任意",
+    "disk": "任意",
+    "net": "能推 GitHub 或交 diff"
+   },
+   "eta": {
+    "训练机器本地": "≈1-2h（含 20 步回归验证）"
+   },
+   "run": "【1 认领】python tools/taskctl.py claim T-ENG-GRPO-MAXHOURS --who 名字 --machine 训练机器\n【2 复现】train/grpo.py 的 --max-hours 在 GRPO 路径失效（T-GRPO-V2 夜跑实测踩到，SFT 路径的 MaxHoursCallback 正常）——先写最小复现\n【3 修复】参照 sft.py 的 MaxHoursCallback 实现（88b180c）对齐 grpo.py；注意 TRL 1.15 的 Trainer 回调注册点差异\n【4 回归】20 步 + --max-hours 0.01 短跑验证停车落 checkpoint 正确 → 全量单测 pytest 不红\n【5 交卷】done T-ENG-GRPO-MAXHOURS --result-dir results/（diff 说明+回归证据）",
+   "deliverable": "results/fix_report.md + 修复 commit（训练机器本地直接提交推送）",
+   "notes": "GRPO-V2 交卷时发现（max_time 旧 trl 已容错但 --max-hours 本身失效）；sft.py 同机制正常——修复要防两端行为漂移。在训练机器跑（train/ 代码在仓库）。"
+  }
+ ]
+}

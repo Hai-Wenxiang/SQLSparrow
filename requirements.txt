@@ -1,0 +1,47 @@
+# SQLSparrow 训练环境（本地 RTX 3060 12GB / Windows / Python 3.12）
+#
+# 安装顺序重要：先装 CUDA 版 torch，再装其余（unsloth 会检查 torch 版本）。
+#
+#   # 1) CUDA torch（Windows 下 PyPI 默认是 CPU 版，必须用 pytorch 官方 cu130 索引）
+#   pip install torch==2.14.1 torchvision==0.29.2 xformers==0.0.36 torchao==0.18.0 \
+#       --index-url https://download.pytorch.org/whl/cu130 \
+#       --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple
+#
+#   # 2) 其余全部
+#   pip install -r requirements.txt
+#
+# 完整传递依赖锁：requirements.lock.txt
+# ⚠️ unsloth 会钉死 transformers/trl 的版本范围，升级前先查 unsloth 的 metadata，
+#    TRL GRPOTrainer 接口随版本变动 —— 改版本必须回归测试（调查报告 6.2）。
+# ⚠️ 训练脚本以 TRL 为底自己写，Unsloth 仅作加速依赖，勿整段拷贝其 notebook 代码（license 约束）。
+
+# --- 深度学习基座（CUDA 轮子见上方手动命令） ---
+torch==2.14.1+cu130
+torchvision==0.29.2
+torchao==0.18.0
+# 注意：不装 xformers —— Windows cu130 轮子与 torch ABI 不匹配（unsloth 会告警），
+# PyTorch SDPA attention 在 Ampere 上性能足够，unsloth 无 xformers 也能正常工作。
+
+# --- 训练栈 ---
+transformers==5.17.0
+trl==1.15.0
+peft==0.21.3
+datasets==4.8.5
+accelerate==1.15.0
+bitsandbytes==0.50.2
+unsloth==2026.11.4
+unsloth_zoo==2026.11.4
+triton-windows==3.9.0.post30
+einops==0.8.2
+sentencepiece==0.2.3
+protobuf==7.36.2
+
+# --- 评测 / 工具 ---
+sqlglot==30.31.0          # SQL 解析（奖励函数的格式合法性判定 + 方言校验）
+tensorboard==2.21.0       # 训练曲线（发知乎/面试故事的素材）
+matplotlib==3.11.2        # train/monitor.py 奖励曲线出图
+hf-transfer==0.1.9        # HF 大文件加速
+gguf==0.19.0              # llama.cpp convert_hf_to_gguf.py 依赖（GGUF 导出）
+gradio==6.32.0            # deploy/app.py 演示界面
+
+# HF 国内镜像：用户环境变量 HF_ENDPOINT=https://hf-mirror.com（已设置）

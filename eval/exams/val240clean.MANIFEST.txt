@@ -1,0 +1,6 @@
+frozen_at: 2026-11-20
+purpose: 干净考卷 v2（替换泄漏的 val238，见 task_T-M1-SFT-PLAIN-SUB/results-notes-LEAK.md）
+source: data/out/val_s0271-300_pool.jsonl（schemas s0271-s0300，与 M1 训练快照 schema 零交集实证）
+n: 238 | 分层镜像旧 val238：难度 40/60/60/38/40，命名 cn48/en48/mixed48/pinyin94，repair 94
+seed: 42 | 与 train 零同题 + 与旧考卷零同题
+sha256: 384d6b4e6e046647e01ab82f72392f5bda483ea83fa7aca319ce17dc18ba2f07

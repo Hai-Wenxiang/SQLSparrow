@@ -1,0 +1,39 @@
+# SQLSparrow · Ollama Modelfile（阶段 5 交付物之一）
+#
+# 构建（GGUF 路径替换成实际导出文件）：
+#   ollama create sparrowsql -f deploy/Modelfile.sparrowsql
+# 运行：
+#   ollama run sparrowsql "两性平等：..."   → 见 deploy/app.py 一键 demo
+#
+# 模板语义 = 训练侧约定（train/sft.py / data/factory/prompt.py），两处不一致会掉分：
+#   1. ChatML（Qwen3 格式）；
+#   2. 生成前缀硬编码空思考块 <think>\n\n</think>\n\n —— SFT 按 enable_thinking=False
+#      语义训练（空块在 prompt 里被 mask），模板不复现这一点，输出就会带一堆思考标签；
+#   3. 历史轮（repair 链的 wrong_sql / 反馈）按原样渲染，不插思考块——与训练一致；
+#   4. ⚠️ token 级一致（2026-11-14 实测踩坑）：每个 <|im_end|> 后必须恰有一个 \n，
+#      与 tokenizer.apply_chat_template 渲染逐字节一致——差一个换行，过拟合模型就
+#      掉回基座行为（输出 <think> 真推理）。验证方法：raw 直发训练侧 prompt 应输出
+#      一字不差的金标（deploy/test_ollama_chat.py 即按此口径做 EX 校验）。
+#
+# 注意：SYSTEM 这里只放角色说明；<schema>...</schema> 是按题注入的，
+# 由客户端在 system 消息里拼接（见 deploy/app.py），别把某个库的 DDL 写死在这里。
+
+FROM ./sparrowsql-q4_k_m.gguf
+
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+<think>
+
+</think>
+
+"""
+
+SYSTEM """你是一个中文 Text-to-SQL 专家。根据给定的 SQLite 数据库 schema，把用户的自然语言问题转换为一条可直接执行的 SQLite 查询语句。只输出 SQL 本身，不要输出任何解释或代码块标记。"""
+
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
+PARAMETER temperature 0
+PARAMETER num_predict 256

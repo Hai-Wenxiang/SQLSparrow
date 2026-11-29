@@ -1,0 +1,2262 @@
+{
+ "meta": {
+  "backend": "ollama",
+  "model": "sparrowsql-v3-m3",
+  "url": "ollama (LAN deployment endpoint)",
+  "n": 240,
+  "samples": "task_T-DOC-GGUF-REL/data/val240clean.jsonl",
+  "protocol": "eval/runner.py build_messages 同构（含 repair 链）",
+  "temperature": 0,
+  "max_new_tokens": 256
+ },
+ "overall": {
+  "correct": 192,
+  "total": 240,
+  "ex": 0.8
+ },
+ "by_difficulty": [
+  {
+   "key": 1,
+   "label": "1",
+   "total": 40,
+   "correct": 31,
+   "ex": 0.775
+  },
+  {
+   "key": 2,
+   "label": "2",
+   "total": 61,
+   "correct": 47,
+   "ex": 0.7705
+  },
+  {
+   "key": 3,
+   "label": "3",
+   "total": 60,
+   "correct": 50,
+   "ex": 0.8333
+  },
+  {
+   "key": 4,
+   "label": "4",
+   "total": 39,
+   "correct": 30,
+   "ex": 0.7692
+  },
+  {
+   "key": 5,
+   "label": "5",
+   "total": 40,
+   "correct": 34,
+   "ex": 0.85
+  }
+ ],
+ "by_naming": [
+  {
+   "key": "cn",
+   "label": "cn",
+   "total": 48,
+   "correct": 40,
+   "ex": 0.8333
+  },
+  {
+   "key": "en",
+   "label": "en",
+   "total": 48,
+   "correct": 36,
+   "ex": 0.75
+  },
+  {
+   "key": "mixed",
+   "label": "mixed",
+   "total": 48,
+   "correct": 37,
+   "ex": 0.7708
+  },
+  {
+   "key": "pinyin",
+   "label": "pinyin",
+   "total": 96,
+   "correct": 79,
+   "ex": 0.8229
+  }
+ ],
+ "by_repair": [
+  {
+   "key": "plain",
+   "label": "plain",
+   "total": 146,
+   "correct": 105,
+   "ex": 0.7192
+  },
+  {
+   "key": "repair",
+   "label": "repair",
+   "total": 94,
+   "correct": 87,
+   "ex": 0.9255
+  }
+ ],
+ "results": [
+  {
+   "id": "s0271_d1_001",
+   "schema_id": "s0271",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT hy_nc, jf FROM hyb WHERE dj = '黄金会员' ORDER BY jf DESC"
+  },
+  {
+   "id": "s0271_d2_002",
+   "schema_id": "s0271",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT h.hx_id, d.dd_id, d.ddje FROM hxjlb h JOIN ddb d ON h.dd_id = d.dd_id WHERE h.dkje >= 40 ORDER BY d.ddje DESC, h.hx_id"
+  },
+  {
+   "id": "s0271_d2_003",
+   "schema_id": "s0271",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.hy_nc, d.ddje FROM ddb d JOIN hyb h ON d.hy_id = h.hy_id WHERE d.xdrq >= '2025-01-01' AND d.xdrq < '2026-01-01' ORDER BY d.ddje DESC"
+  },
+  {
+   "id": "s0271_d3_006",
+   "schema_id": "s0271",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT COUNT(*) AS bs, SUM(tkje) AS zje FROM tkjlb WHERE tkrq >= '2026-01-01' AND tkrq < '2027-01-01'"
+  },
+  {
+   "id": "s0271_d3_016",
+   "schema_id": "s0271",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT syfw, COUNT(*) AS zs, AVG(yxqt) AS pjts FROM yhqb GROUP BY syfw ORDER BY syfw"
+  },
+  {
+   "id": "s0271_d4_020",
+   "schema_id": "s0271",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT d.dd_id, d.xdrq, d.ddje FROM ddb d WHERE d.dd_id IN (SELECT dd_id FROM tkjlb WHERE tkrq >= '2026-01-01') ORDER BY d.dd_id"
+  },
+  {
+   "id": "s0271_d5_023",
+   "schema_id": "s0271",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT zt, ffrq, ffqd FROM ffjlb f WHERE ffrq = (SELECT MAX(f2.ffrq) FROM ffjlb f2 WHERE f2.zt = f.zt) ORDER BY zt, ffrq"
+  },
+  {
+   "id": "s0272_d1_013",
+   "schema_id": "s0272",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT course_name, credit FROM courses WHERE course_type = '必修' AND credit >= 4 ORDER BY credit DESC, course_name"
+  },
+  {
+   "id": "s0272_d2_002",
+   "schema_id": "s0272",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT s.name, e.score FROM enrollments e JOIN students s ON e.student_id = s.student_id JOIN courses c ON e.class_id = c.course_id WHERE c.course_name = '机器学习导论' ORDER BY e.score DESC, e.enroll_id"
+  },
+  {
+   "id": "s0272_d2_003",
+   "schema_id": "s0272",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.name, m.apply_date, m.fee_paid FROM makeup_applications m JOIN students s ON m.student_id = s.student_id WHERE m.apply_date >= '2025-01-01' AND m.apply_date < '2026-01-01' ORDER BY m.apply_date, m.apply_id"
+  },
+  {
+   "id": "s0272_d3_005",
+   "schema_id": "s0272",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.name, AVG(e.score) AS avg_score FROM enrollments e JOIN students s ON e.student_id = s.student_id GROUP BY s.student_id, s.name HAVING AVG(e.score) > 60 ORDER BY avg_score DESC"
+  },
+  {
+   "id": "s0272_d3_016",
+   "schema_id": "s0272",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT building, COUNT(*) AS cs FROM exam_rooms GROUP BY building ORDER BY cs DESC, building"
+  },
+  {
+   "id": "s0272_d3_017",
+   "schema_id": "s0272",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT r.round_name, COUNT(*) AS rs FROM makeup_applications m JOIN exam_rounds r ON m.round_id = r.round_id WHERE m.apply_date >= '2026-01-01' AND m.apply_date < '2027-01-01' GROUP BY r.round_id, r.round_name ORDER BY rs DESC, r.round_name"
+  },
+  {
+   "id": "s0272_d4_008",
+   "schema_id": "s0272",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT name, gpa FROM students WHERE student_id IN (SELECT student_id FROM academic_warnings) AND gpa = (SELECT MIN(gpa) FROM students WHERE student_id IN (SELECT student_id FROM academic_warnings)) ORDER BY student_id"
+  },
+  {
+   "id": "s0272_d5_011",
+   "schema_id": "s0272",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT c.course_name, COUNT(*) AS cs, RANK() OVER (ORDER BY COUNT(*) DESC) AS mc FROM exam_arrangements ea JOIN courses c ON ea.course_id = c.course_id GROUP BY c.course_id, c.course_name ORDER BY cs DESC, c.course_name"
+  },
+  {
+   "id": "s0272_d5_012",
+   "schema_id": "s0272",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT name, gpa, RANK() OVER (ORDER BY gpa DESC) AS mc FROM students ORDER BY gpa DESC, name"
+  },
+  {
+   "id": "s0273_d1_001",
+   "schema_id": "s0273",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, nl FROM hzb WHERE djzlx = '近视' ORDER BY nl"
+  },
+  {
+   "id": "s0273_d1_013",
+   "schema_id": "s0273",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, nl, djzlx FROM hzb WHERE djzlx != '近视' ORDER BY nl"
+  },
+  {
+   "id": "s0273_d2_002",
+   "schema_id": "s0273",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT p.pj_id, p.jplx, y.ygy FROM pjb p JOIN ygjlb y ON p.yg_id = y.yg_id ORDER BY p.pj_id"
+  },
+  {
+   "id": "s0273_d2_003",
+   "schema_id": "s0273",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.xm, p.pjje, p.qjrq FROM pjb p JOIN ygjlb y ON p.yg_id = y.yg_id JOIN hzb h ON y.hz_id = h.hz_id WHERE p.qjrq >= '2025-01-01' AND p.qjrq < '2026-01-01' AND p.zt = '已取镜' ORDER BY p.pjje DESC"
+  },
+  {
+   "id": "s0273_d2_014",
+   "schema_id": "s0273",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT y.ygrq, y.yyjs, y.zyjs FROM ygjlb y JOIN hzb h ON y.hz_id = h.hz_id WHERE h.xm = '杜若兰' ORDER BY y.ygrq, y.yg_id"
+  },
+  {
+   "id": "s0273_d2_015",
+   "schema_id": "s0273",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.xm, y.ygrq, y.jjzl FROM ygjlb y JOIN hzb h ON y.hz_id = h.hz_id WHERE y.ygrq >= '2025-01-01' AND y.ygrq < '2026-01-01' ORDER BY y.ygrq"
+  },
+  {
+   "id": "s0273_d3_018",
+   "schema_id": "s0273",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT SUM(ljxf) AS \"消费合计\", COUNT(DISTINCT hz_id) AS \"患者数\" FROM hzb WHERE hz_id IN (SELECT hz_id FROM ygjlb WHERE ygrq >= '2025-01-01' AND ygrq < '2026-01-01')"
+  },
+  {
+   "id": "s0273_d4_007",
+   "schema_id": "s0273",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.xm, p.pjje, p.jplx FROM pjb p JOIN ygjlb y ON p.yg_id = y.yg_id JOIN hzb h ON y.hz_id = h.hz_id WHERE p.pjje = (SELECT MAX(pjje) FROM pjb) ORDER BY p.pj_id"
+  },
+  {
+   "id": "s0273_d4_022",
+   "schema_id": "s0273",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.xm, y.ygrq, y.jjzl FROM ygjlb y JOIN hzb h ON y.hz_id = h.hz_id WHERE y.jjzl < (SELECT AVG(jjzl) FROM ygjlb) ORDER BY y.ygrq"
+  },
+  {
+   "id": "s0273_d5_011",
+   "schema_id": "s0273",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, ljxf, RANK() OVER (ORDER BY ljxf DESC) AS mc FROM hzb ORDER BY mc"
+  },
+  {
+   "id": "s0273_d5_023",
+   "schema_id": "s0273",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT ygy, ygrq, ROW_NUMBER() OVER (PARTITION BY ygy ORDER BY ygrq, yg_id) AS xh FROM ygjlb ORDER BY ygy, xh"
+  },
+  {
+   "id": "s0273_d5_024",
+   "schema_id": "s0273",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.xm, COUNT(*) AS cs, RANK() OVER (ORDER BY COUNT(*) DESC) AS mc FROM ygjlb y JOIN hzb h ON y.hz_id = h.hz_id GROUP BY h.hz_id, h.xm ORDER BY mc, h.xm"
+  },
+  {
+   "id": "s0274_d1_013",
+   "schema_id": "s0274",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT \"网点名称\", \"详细地址\", \"月处理量台数\" FROM \"网点表\" WHERE \"网点类型\" = '门店型' ORDER BY \"月处理量台数\" DESC, \"网点ID\""
+  },
+  {
+   "id": "s0274_d2_002",
+   "schema_id": "s0274",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT o.\"订单ID\", o.\"车型名称\", o.\"托运日期\", o.\"运费\", k.\"客户名称\" FROM \"托运订单表\" o JOIN \"客户表\" k ON o.\"客户ID\" = k.\"客户ID\" ORDER BY o.\"托运日期\", o.\"订单ID\""
+  },
+  {
+   "id": "s0274_d2_014",
+   "schema_id": "s0274",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT z.\"交接ID\", b.\"车牌号\", b.\"司机姓名\" FROM \"装车交接表\" z JOIN \"板车表\" b ON z.\"板车ID\" = b.\"板车ID\" ORDER BY z.\"交接ID\""
+  },
+  {
+   "id": "s0274_d2_015",
+   "schema_id": "s0274",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT j.\"交接ID\", j.\"装车日期\", w.\"网点名称\" FROM \"装车交接表\" j JOIN \"网点表\" w ON j.\"装车网点ID\" = w.\"网点ID\" WHERE j.\"装车日期\" >= '2025-01-01' AND j.\"装车日期\" < '2026-01-01' ORDER BY j.\"装车日期\", j.\"交接ID\""
+  },
+  {
+   "id": "s0274_d3_006",
+   "schema_id": "s0274",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT COUNT(*) AS ds, SUM(\"车辆估值\") AS zgz FROM \"托运订单表\" WHERE \"托运日期\" >= '2026-01-01' AND \"托运日期\" < '2027-01-01'"
+  },
+  {
+   "id": "s0274_d3_016",
+   "schema_id": "s0274",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.\"车牌号\", COUNT(*) AS \"笔数\", SUM(j.\"结算金额\") AS \"已结算合计\" FROM \"装车交接表\" j JOIN \"板车表\" b ON j.\"板车ID\" = b.\"板车ID\" GROUP BY b.\"车牌号\" ORDER BY \"笔数\" DESC, b.\"车牌号\""
+  },
+  {
+   "id": "s0274_d3_017",
+   "schema_id": "s0274",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"订单状态\", COUNT(*) AS ds, SUM(\"运费\") AS zfei FROM \"托运订单表\" WHERE \"托运日期\" >= '2025-01-01' AND \"托运日期\" < '2026-01-01' GROUP BY \"订单状态\" ORDER BY ds DESC, \"订单状态\""
+  },
+  {
+   "id": "s0274_d4_010",
+   "schema_id": "s0274",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"事件类型\", SUM(\"损失金额\") AS \"损失合计\" FROM \"异常事件表\" WHERE \"损失金额\" > 0 GROUP BY \"事件类型\" ORDER BY SUM(\"损失金额\") DESC, \"事件类型\""
+  },
+  {
+   "id": "s0274_d5_011",
+   "schema_id": "s0274",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"订单ID\", \"车型名称\", \"运费\", RANK() OVER (ORDER BY \"运费\" DESC) AS \"名次\" FROM \"托运订单表\" ORDER BY \"运费\" DESC, \"订单ID\""
+  },
+  {
+   "id": "s0275_d1_001",
+   "schema_id": "s0275",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, zw, yxjs FROM ygb WHERE htzt = '试用' ORDER BY yg_id"
+  },
+  {
+   "id": "s0275_d2_002",
+   "schema_id": "s0275",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT y.xm, b.bmmc FROM ygb y JOIN bmb b ON y.bm_id = b.bm_id ORDER BY y.bm_id, y.yg_id"
+  },
+  {
+   "id": "s0275_d2_003",
+   "schema_id": "s0275",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT y.xm, t.tzq, t.tzh, t.sxrq FROM tzjlb t JOIN ygb y ON t.yg_id = y.yg_id WHERE t.sxrq >= '2025-01-01' AND t.sxrq < '2026-01-01' ORDER BY t.sxrq, t.tz_id"
+  },
+  {
+   "id": "s0275_d2_015",
+   "schema_id": "s0275",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT y.xm, b.bmmc, k.jbsc FROM kqhzd k JOIN ygb y ON k.yg_id = y.yg_id JOIN bmb b ON y.bm_id = b.bm_id WHERE k.kqyf = '2026-01' ORDER BY k.jbsc DESC, k.kq_id"
+  },
+  {
+   "id": "s0275_d3_017",
+   "schema_id": "s0275",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT COUNT(*) AS bs, SUM(sfje) AS zje FROM gzffjlb WHERE ffrq = '2026-02-10'"
+  },
+  {
+   "id": "s0275_d3_018",
+   "schema_id": "s0275",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT b.bmmc, b.bgrs, COUNT(*) AS zys FROM ygb y JOIN bmb b ON y.bm_id = b.bm_id GROUP BY b.bm_id, b.bmmc, b.bgrs ORDER BY b.bm_id"
+  },
+  {
+   "id": "s0275_d5_011",
+   "schema_id": "s0275",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, rzrq, ROW_NUMBER() OVER (ORDER BY rzrq, yg_id) AS px FROM ygb ORDER BY px"
+  },
+  {
+   "id": "s0276_d1_001",
+   "schema_id": "s0276",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT title, duration_minutes, difficulty FROM \"剧本表\" WHERE theme = '恐怖' ORDER BY difficulty, script_id"
+  },
+  {
+   "id": "s0276_d1_013",
+   "schema_id": "s0276",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT title, duration_minutes, difficulty FROM \"剧本表\" WHERE theme = '机制' ORDER BY duration_minutes DESC, script_id"
+  },
+  {
+   "id": "s0276_d2_002",
+   "schema_id": "s0276",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT g.game_id, s.title, st.store_name FROM \"组局表\" g JOIN \"剧本表\" s ON g.script_id = s.script_id JOIN \"门店表\" st ON g.store_id = st.store_id ORDER BY g.game_id"
+  },
+  {
+   "id": "s0276_d2_003",
+   "schema_id": "s0276",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT g.game_date, s.title FROM \"组局表\" g JOIN \"剧本表\" s ON g.script_id = s.script_id WHERE g.game_date >= '2025-01-01' AND g.game_date < '2026-01-01' ORDER BY g.game_date"
+  },
+  {
+   "id": "s0276_d3_006",
+   "schema_id": "s0276",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT status, COUNT(*) AS rs FROM \"报名表\" WHERE signup_date >= '2026-01-01' AND signup_date < '2027-01-01' GROUP BY status ORDER BY rs DESC, status"
+  },
+  {
+   "id": "s0276_d3_016",
+   "schema_id": "s0276",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.store_name, COUNT(*) AS game_cnt, AVG(g.need_players) AS avg_players FROM \"组局表\" g JOIN \"门店表\" s ON g.store_id = s.store_id GROUP BY s.store_id, s.store_name ORDER BY game_cnt DESC, s.store_name"
+  },
+  {
+   "id": "s0276_d3_018",
+   "schema_id": "s0276",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT city, AVG(avg_rating) AS avg_rating FROM \"门店表\" GROUP BY city ORDER BY avg_rating DESC, city"
+  },
+  {
+   "id": "s0276_d4_007",
+   "schema_id": "s0276",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT nickname, city FROM \"玩家表\" WHERE player_id NOT IN (SELECT host_id FROM \"组局表\") ORDER BY nickname"
+  },
+  {
+   "id": "s0276_d4_022",
+   "schema_id": "s0276",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT store_name, city, avg_rating FROM \"门店表\" WHERE avg_rating > (SELECT AVG(avg_rating) FROM \"门店表\") ORDER BY avg_rating DESC, store_id"
+  },
+  {
+   "id": "s0276_d5_011",
+   "schema_id": "s0276",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT nickname, join_date, ROW_NUMBER() OVER (ORDER BY join_date, player_id) AS px FROM \"玩家表\" ORDER BY px"
+  },
+  {
+   "id": "s0276_d5_012",
+   "schema_id": "s0276",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT t.gid, t.nc, t.px FROM (SELECT r.game_id AS gid, p.nickname AS nc, ROW_NUMBER() OVER (PARTITION BY r.game_id ORDER BY r.signup_seq ASC) AS px FROM \"报名表\" r JOIN \"玩家表\" p ON r.player_id = p.player_id) t ORDER BY t.gid, t.px"
+  },
+  {
+   "id": "s0277_d1_013",
+   "schema_id": "s0277",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT wzmc, qx, tyrq FROM wzb WHERE yxzt IN ('离线', '停运') ORDER BY wz_id"
+  },
+  {
+   "id": "s0277_d2_002",
+   "schema_id": "s0277",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT w.wzmc, w.qx, d.dwmc FROM wzb w JOIN ydw d ON w.dw_id = d.dw_id ORDER BY w.wz_id"
+  },
+  {
+   "id": "s0277_d2_003",
+   "schema_id": "s0277",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT c.cglx, w.wzmc, j.jzrq FROM jclbb j JOIN cgqb c ON j.cgq_id = c.cgq_id JOIN wzb w ON c.wz_id = w.wz_id WHERE j.jzrq >= '2025-01-01' AND j.jzrq < '2026-01-01' ORDER BY j.jzrq, c.cgq_id"
+  },
+  {
+   "id": "s0277_d2_015",
+   "schema_id": "s0277",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.bj_id, w.wzmc, b.bjlx FROM bjxxb b JOIN wzb w ON b.wz_id = w.wz_id WHERE b.cfsj >= '2026-01-01' ORDER BY b.bj_id"
+  },
+  {
+   "id": "s0277_d5_011",
+   "schema_id": "s0277",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT cj_id, cjz, RANK() OVER (ORDER BY cjz DESC) AS mc FROM sjcjlb WHERE cgq_id IN (SELECT cgq_id FROM cgqb WHERE cglx = 'PM2.5') ORDER BY mc, cj_id"
+  },
+  {
+   "id": "s0278_d1_001",
+   "schema_id": "s0278",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT room_no, area_sqm FROM housing_units WHERE unit_type = '一居室' AND unit_status = '待配租' ORDER BY unit_id"
+  },
+  {
+   "id": "s0278_d1_013",
+   "schema_id": "s0278",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT project_id, building_no, floors FROM buildings WHERE has_elevator = '是' ORDER BY building_id"
+  },
+  {
+   "id": "s0278_d2_003",
+   "schema_id": "s0278",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT a.head_name, ap.apply_date, ap.application_type FROM applications ap JOIN applicants a ON ap.applicant_id = a.applicant_id WHERE ap.apply_date >= '2025-01-01' AND ap.apply_date < '2026-01-01' ORDER BY ap.apply_date, ap.application_id"
+  },
+  {
+   "id": "s0278_d2_014",
+   "schema_id": "s0278",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT ap.application_id, d.district_name, a.head_name FROM applications ap JOIN districts d ON ap.district_id = d.district_id JOIN applicants a ON ap.applicant_id = a.applicant_id WHERE ap.review_status IN ('待审核', '审核中') ORDER BY ap.application_id"
+  },
+  {
+   "id": "s0278_d2_015",
+   "schema_id": "s0278",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT c.contract_id, u.room_no, c.monthly_rent FROM contracts c JOIN housing_units u ON c.unit_id = u.unit_id WHERE c.start_date >= '2025-01-01' AND c.start_date < '2026-01-01' ORDER BY c.contract_id"
+  },
+  {
+   "id": "s0278_d3_005",
+   "schema_id": "s0278",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT a.head_name, COUNT(*) AS rs FROM family_members m JOIN applicants a ON m.applicant_id = a.applicant_id GROUP BY a.head_name HAVING COUNT(*) >= 3 ORDER BY rs DESC, a.head_name"
+  },
+  {
+   "id": "s0278_d3_018",
+   "schema_id": "s0278",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT d.district_name, COUNT(*) AS \"受理件数\" FROM applications a JOIN districts d ON a.district_id = d.district_id GROUP BY d.district_id, d.district_name ORDER BY COUNT(*) DESC, d.district_name"
+  },
+  {
+   "id": "s0278_d4_010",
+   "schema_id": "s0278",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT p.project_name, COUNT(*) AS \"中签数\" FROM lotteries l JOIN housing_projects p ON l.project_id = p.project_id WHERE l.lottery_status = '已中签' GROUP BY p.project_id, p.project_name ORDER BY COUNT(*) DESC, p.project_name"
+  },
+  {
+   "id": "s0278_d5_011",
+   "schema_id": "s0278",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT d.district_name, a.head_name, ap.apply_date, ROW_NUMBER() OVER (PARTITION BY d.district_id ORDER BY ap.apply_date, ap.application_id) AS xh FROM applications ap JOIN districts d ON ap.district_id = d.district_id JOIN applicants a ON ap.applicant_id = a.applicant_id ORDER BY d.district_id, xh"
+  },
+  {
+   "id": "s0279_d1_001",
+   "schema_id": "s0279",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT \"厅名称\", \"容纳桌数\", \"最低消费\" FROM \"宴会厅表\" WHERE \"容纳桌数\" >= 20 ORDER BY \"容纳桌数\" DESC, \"厅ID\""
+  },
+  {
+   "id": "s0279_d1_013",
+   "schema_id": "s0279",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"厅名称\", \"容纳桌数\", \"最低消费\" FROM \"宴会厅表\" WHERE \"厅状态\" IN ('空闲', '使用中') ORDER BY \"厅ID\""
+  },
+  {
+   "id": "s0279_d2_002",
+   "schema_id": "s0279",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT o.\"预订单ID\", c.\"套餐名称\", h.\"厅名称\" FROM \"预订单表\" o JOIN \"宴席套餐表\" c ON o.\"套餐ID\" = c.\"套餐ID\" JOIN \"宴会厅表\" h ON o.\"厅ID\" = h.\"厅ID\" ORDER BY o.\"预订单ID\""
+  },
+  {
+   "id": "s0279_d3_004",
+   "schema_id": "s0279",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"客户类型\", COUNT(*) AS \"人数\" FROM \"客户表\" GROUP BY \"客户类型\" ORDER BY COUNT(*) DESC, \"客户类型\""
+  },
+  {
+   "id": "s0279_d3_005",
+   "schema_id": "s0279",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"收款方式\", SUM(\"收款金额\") AS \"到账合计\" FROM \"收款记录表\" GROUP BY \"收款方式\" ORDER BY \"到账合计\" DESC, \"收款方式\""
+  },
+  {
+   "id": "s0279_d3_006",
+   "schema_id": "s0279",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT COUNT(*) AS cs, SUM(\"总金额\") AS zje FROM \"预订单表\" WHERE \"宴席日期\" >= '2026-01-01' AND \"宴席日期\" < '2027-01-01' AND \"预订状态\" IN ('已定金', '已全款')"
+  },
+  {
+   "id": "s0279_d3_016",
+   "schema_id": "s0279",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.\"厅名称\", COUNT(*) AS cs, SUM(o.\"预定桌数\") AS zds FROM \"预订单表\" o JOIN \"宴会厅表\" h ON o.\"厅ID\" = h.\"厅ID\" GROUP BY h.\"厅ID\", h.\"厅名称\" ORDER BY cs DESC, h.\"厅名称\""
+  },
+  {
+   "id": "s0279_d3_018",
+   "schema_id": "s0279",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT c.\"套餐名称\", COUNT(*) AS \"预订次数\", AVG(o.\"预定桌数\") AS \"平均桌数\" FROM \"预订单表\" o JOIN \"宴席套餐表\" c ON o.\"套餐ID\" = c.\"套餐ID\" GROUP BY c.\"套餐ID\", c.\"套餐名称\" ORDER BY COUNT(*) DESC, AVG(o.\"预定桌数\") ASC, c.\"套餐ID\" ASC"
+  },
+  {
+   "id": "s0279_d4_007",
+   "schema_id": "s0279",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"预订单ID\", \"宴席日期\", \"总金额\" FROM \"预订单表\" WHERE \"预订单ID\" IN (SELECT \"预订单ID\" FROM \"试菜记录表\" WHERE \"是否调整菜单\" = '是') ORDER BY \"预订单ID\""
+  },
+  {
+   "id": "s0279_d4_008",
+   "schema_id": "s0279",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"预订单ID\", \"宴席日期\", \"总金额\" FROM \"预订单表\" WHERE \"宴席日期\" >= '2026-01-01' AND \"宴席日期\" < '2027-01-01' AND \"预订单ID\" IN (SELECT \"预订单ID\" FROM \"收款记录表\" WHERE \"款项用途\" = '定金' AND \"收款日期\" >= '2026-01-01' AND \"收款日期\" < '2027-01-01') ORDER BY \"宴席日期\""
+  },
+  {
+   "id": "s0279_d5_023",
+   "schema_id": "s0279",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.\"厅名称\", o.\"预订单ID\", o.\"总金额\", RANK() OVER (PARTITION BY o.\"厅ID\" ORDER BY o.\"总金额\" DESC) AS \"厅内名次\" FROM \"预订单表\" o JOIN \"宴会厅表\" h ON o.\"厅ID\" = h.\"厅ID\" ORDER BY h.\"厅名称\", \"厅内名次\""
+  },
+  {
+   "id": "s0280_d1_001",
+   "schema_id": "s0280",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT \"供应商名称\", \"联系人\", \"结算周期天\" FROM suppliers WHERE \"合作状态\" = '正常供货' ORDER BY supplier_id"
+  },
+  {
+   "id": "s0280_d2_002",
+   "schema_id": "s0280",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT po.po_id, po.\"征订日期\", f.\"经费名称\" FROM purchase_orders po JOIN funds f ON po.fund_id = f.fund_id ORDER BY po.po_id"
+  },
+  {
+   "id": "s0280_d2_014",
+   "schema_id": "s0280",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT l.line_id, l.po_id, s.\"供应商名称\" FROM order_lines l JOIN purchase_orders po ON l.po_id = po.po_id JOIN suppliers s ON po.supplier_id = s.supplier_id WHERE l.\"书名\" = '万历十五年' ORDER BY l.line_id"
+  },
+  {
+   "id": "s0280_d2_015",
+   "schema_id": "s0280",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT b.batch_id, b.po_id, f.\"经费名称\" FROM arrival_batches b JOIN purchase_orders po ON b.po_id = po.po_id JOIN funds f ON po.fund_id = f.fund_id WHERE b.\"验收状态\" = '通过' AND b.\"验收日期\" >= '2025-01-01' AND b.\"验收日期\" < '2026-01-01' ORDER BY b.batch_id"
+  },
+  {
+   "id": "s0280_d3_017",
+   "schema_id": "s0280",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"处置方式\", COUNT(*) AS \"笔数\", SUM(\"残值\") AS \"折残合计\" FROM weeding_records WHERE \"剔旧日期\" >= '2025-01-01' AND \"剔旧日期\" < '2026-01-01' GROUP BY \"处置方式\" ORDER BY COUNT(*) DESC, SUM(\"残值\") DESC"
+  },
+  {
+   "id": "s0280_d3_018",
+   "schema_id": "s0280",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT br.\"馆藏地点名称\", COUNT(*) AS \"册数\", SUM(h.\"价格\") AS \"定价合计\" FROM holdings h JOIN branches br ON h.branch_id = br.branch_id GROUP BY br.branch_id, br.\"馆藏地点名称\" ORDER BY \"册数\" DESC, br.\"馆藏地点名称\""
+  },
+  {
+   "id": "s0280_d4_007",
+   "schema_id": "s0280",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.\"条码号\", b.\"题名\", br.\"馆藏地点名称\" FROM holdings h JOIN biblio_records b ON h.biblio_id = b.biblio_id JOIN branches br ON h.branch_id = br.branch_id WHERE h.item_id NOT IN (SELECT item_id FROM weeding_records) ORDER BY h.item_id"
+  },
+  {
+   "id": "s0280_d5_024",
+   "schema_id": "s0280",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT t.sm, t.did, t.je, t.px FROM (SELECT s.\"供应商名称\" AS sm, po.po_id AS did, po.\"订单金额\" AS je, ROW_NUMBER() OVER (PARTITION BY po.supplier_id ORDER BY po.\"订单金额\" DESC, po.po_id ASC) AS px FROM purchase_orders po JOIN suppliers s ON po.supplier_id = s.supplier_id) t ORDER BY t.sm, t.px"
+  },
+  {
+   "id": "s0281_d1_001",
+   "schema_id": "s0281",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT hy_nc, cs FROM hyb WHERE dj = '黄金会员' ORDER BY hy_id"
+  },
+  {
+   "id": "s0281_d1_013",
+   "schema_id": "s0281",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT spmc, spfl, xyjf FROM jfspb WHERE zt = '上架中' ORDER BY sp_id"
+  },
+  {
+   "id": "s0281_d2_002",
+   "schema_id": "s0281",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT hy_id, dhrq, sl FROM dhjlb WHERE sp_id = 1 ORDER BY dhrq"
+  },
+  {
+   "id": "s0281_d2_014",
+   "schema_id": "s0281",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT d.dh_id, b.hy_nc, d.dhrq FROM dhjlb d JOIN jfspb p ON d.sp_id = p.sp_id JOIN hyb b ON d.hy_id = b.hy_id WHERE p.spmc = '定制款保温杯' ORDER BY d.dh_id"
+  },
+  {
+   "id": "s0281_d3_004",
+   "schema_id": "s0281",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT cs, COUNT(*) AS rs, SUM(dqjf) AS hj FROM hyb GROUP BY cs ORDER BY hj DESC, cs"
+  },
+  {
+   "id": "s0281_d3_018",
+   "schema_id": "s0281",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT spfl, COUNT(*) AS js, AVG(xyjf) AS pj FROM jfspb GROUP BY spfl ORDER BY js DESC, spfl"
+  },
+  {
+   "id": "s0281_d4_007",
+   "schema_id": "s0281",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT hy_nc, dqjf FROM hyb WHERE dqjf > (SELECT AVG(dqjf) FROM hyb) ORDER BY dqjf DESC"
+  },
+  {
+   "id": "s0281_d4_009",
+   "schema_id": "s0281",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.hy_nc, SUM(d.syjf) AS hj FROM dhjlb d JOIN hyb h ON d.hy_id = h.hy_id WHERE d.dhrq >= '2026-01-01' AND d.zt = '已签收' GROUP BY h.hy_id, h.hy_nc ORDER BY hj DESC, h.hy_id"
+  },
+  {
+   "id": "s0281_d5_012",
+   "schema_id": "s0281",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT fsrq, jflx, jfbd, SUM(jfbd) OVER (ORDER BY fsrq, ls_id) AS lj FROM jflsb ORDER BY fsrq, ls_id"
+  },
+  {
+   "id": "s0281_d5_024",
+   "schema_id": "s0281",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT t.nc, t.rq, t.px FROM (SELECT b.hy_nc AS nc, d.dhrq AS rq, ROW_NUMBER() OVER (PARTITION BY d.hy_id ORDER BY d.dhrq ASC, d.dh_id ASC) AS px FROM dhjlb d JOIN hyb b ON d.hy_id = b.hy_id) t ORDER BY t.nc, t.px"
+  },
+  {
+   "id": "s0282_d1_001",
+   "schema_id": "s0282",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT project_name, apply_date FROM projects WHERE level = '国家级' ORDER BY project_id"
+  },
+  {
+   "id": "s0282_d1_013",
+   "schema_id": "s0282",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT project_name, category, level FROM projects WHERE status IN ('已终止', '结题未通过') ORDER BY project_id"
+  },
+  {
+   "id": "s0282_d2_003",
+   "schema_id": "s0282",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT p.project_name, a.name, a.title FROM projects p JOIN advisors a ON p.advisor_id = a.advisor_id ORDER BY p.project_id"
+  },
+  {
+   "id": "s0282_d2_015",
+   "schema_id": "s0282",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT p.project_name, m.stage, m.due_date FROM milestones m JOIN projects p ON m.project_id = p.project_id WHERE m.due_date >= '2026-01-01' AND m.due_date < '2027-01-01' ORDER BY m.due_date, m.milestone_id"
+  },
+  {
+   "id": "s0282_d3_018",
+   "schema_id": "s0282",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT a.name, COUNT(*) AS \"项目数\", SUM(p.budget_total) AS \"预算合计\" FROM projects p JOIN advisors a ON p.advisor_id = a.advisor_id GROUP BY a.name ORDER BY \"项目数\" DESC, a.name"
+  },
+  {
+   "id": "s0282_d4_007",
+   "schema_id": "s0282",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT project_name, budget_total FROM projects WHERE budget_total > (SELECT AVG(budget_total) FROM projects) ORDER BY budget_total DESC"
+  },
+  {
+   "id": "s0282_d4_022",
+   "schema_id": "s0282",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT title, type, bonus_points FROM achievements WHERE bonus_points > (SELECT AVG(bonus_points) FROM achievements) ORDER BY bonus_points DESC, achievement_id"
+  },
+  {
+   "id": "s0282_d5_011",
+   "schema_id": "s0282",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT project_id, name, contribution, RANK() OVER (PARTITION BY project_id ORDER BY contribution DESC) AS rk FROM project_members ORDER BY project_id, rk"
+  },
+  {
+   "id": "s0283_d1_013",
+   "schema_id": "s0283",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, nl, sjh FROM hzb WHERE yblx = '自费' ORDER BY hz_id"
+  },
+  {
+   "id": "s0283_d2_002",
+   "schema_id": "s0283",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT q.hz_id, q.sqrq, q.pgjg FROM srsqb q JOIN ssxmb x ON q.xm_id = x.xm_id WHERE x.ssmc = '腹腔镜胆囊切除' ORDER BY q.sq_id"
+  },
+  {
+   "id": "s0283_d3_004",
+   "schema_id": "s0283",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT sslb, COUNT(*) AS \"台数\", AVG(pjsc) AS \"平均用时\" FROM ssxmb GROUP BY sslb ORDER BY sslb"
+  },
+  {
+   "id": "s0283_d3_006",
+   "schema_id": "s0283",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT cyzt, COUNT(*) AS rs, AVG(ryts) AS pjts FROM cyjlb GROUP BY cyzt ORDER BY cyzt"
+  },
+  {
+   "id": "s0283_d3_017",
+   "schema_id": "s0283",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT cyfs, COUNT(*) AS rs, AVG(ryts) AS pjts FROM cyjlb WHERE cyrq >= '2026-01-01' GROUP BY cyfs ORDER BY rs DESC, cyfs"
+  },
+  {
+   "id": "s0283_d4_010",
+   "schema_id": "s0283",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, sjh FROM hzb WHERE hz_id NOT IN (SELECT hz_id FROM tsjlb) ORDER BY hz_id"
+  },
+  {
+   "id": "s0283_d5_011",
+   "schema_id": "s0283",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT y.xm, COUNT(*) AS \"台数\", RANK() OVER (ORDER BY COUNT(*) DESC) AS \"名次\" FROM ssjlb s JOIN ysb y ON s.zlys_id = y.ys_id GROUP BY y.ys_id, y.xm ORDER BY \"名次\", y.ys_id"
+  },
+  {
+   "id": "s0284_d1_001",
+   "schema_id": "s0284",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT \"店铺名称\", \"经营品类\" FROM \"商家表\" WHERE \"月均退货单量\" > 300 ORDER BY \"月均退货单量\" DESC, \"商家ID\""
+  },
+  {
+   "id": "s0284_d2_002",
+   "schema_id": "s0284",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT g.\"平台订单号\", g.\"退款金额\" FROM \"退换工单表\" g JOIN \"商家表\" s ON g.\"商家ID\" = s.\"商家ID\" WHERE s.\"入驻平台\" = '天猫国际' ORDER BY g.\"工单ID\""
+  },
+  {
+   "id": "s0284_d2_003",
+   "schema_id": "s0284",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT \"平台订单号\", \"退货原因\" FROM \"退换工单表\" WHERE \"仓库ID\" = (SELECT \"仓库ID\" FROM \"逆向仓库表\" WHERE \"仓库名称\" = '上海质检翻新中心仓') ORDER BY \"工单ID\""
+  },
+  {
+   "id": "s0284_d2_015",
+   "schema_id": "s0284",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT t.\"任务ID\", m.\"店铺名称\", t.\"快递公司\" FROM \"取件任务表\" t JOIN \"退换工单表\" g ON t.\"工单ID\" = g.\"工单ID\" JOIN \"商家表\" m ON g.\"商家ID\" = m.\"商家ID\" WHERE t.\"取件日期\" >= '2025-01-01' AND t.\"取件日期\" < '2026-01-01' ORDER BY t.\"任务ID\""
+  },
+  {
+   "id": "s0284_d3_017",
+   "schema_id": "s0284",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"定级结果\", COUNT(*) AS \"件数\", SUM(\"定损金额\") AS \"损失合计\" FROM \"质检定级表\" WHERE \"质检日期\" >= '2025-01-01' AND \"质检日期\" < '2026-01-01' GROUP BY \"定级结果\" ORDER BY COUNT(*) DESC, \"定级结果\""
+  },
+  {
+   "id": "s0284_d3_018",
+   "schema_id": "s0284",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT m.\"店铺名称\", COUNT(*) AS \"单数\", AVG(g.\"退款金额\") AS \"平均退款\" FROM \"退换工单表\" g JOIN \"商家表\" m ON g.\"商家ID\" = m.\"商家ID\" GROUP BY m.\"店铺名称\" ORDER BY COUNT(*) DESC, m.\"店铺名称\""
+  },
+  {
+   "id": "s0284_d4_022",
+   "schema_id": "s0284",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"任务ID\", \"快递公司\", \"揽收运费\" FROM \"取件任务表\" WHERE \"揽收运费\" > (SELECT AVG(\"揽收运费\") FROM \"取件任务表\") ORDER BY \"揽收运费\" DESC, \"任务ID\""
+  },
+  {
+   "id": "s0284_d5_012",
+   "schema_id": "s0284",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT \"质检ID\", \"质检日期\", \"定损金额\", SUM(\"定损金额\") OVER (ORDER BY \"质检日期\", \"质检ID\") AS lj FROM \"质检定级表\" ORDER BY \"质检日期\", \"质检ID\""
+  },
+  {
+   "id": "s0284_d5_023",
+   "schema_id": "s0284",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT t.ck, t.dh, t.px FROM (SELECT w.\"仓库名称\" AS ck, g.\"平台订单号\" AS dh, ROW_NUMBER() OVER (PARTITION BY g.\"仓库ID\" ORDER BY g.\"申请日期\" ASC, g.\"工单ID\" ASC) AS px FROM \"退换工单表\" g JOIN \"逆向仓库表\" w ON g.\"仓库ID\" = w.\"仓库ID\") t ORDER BY t.ck, t.px"
+  },
+  {
+   "id": "s0285_d1_001",
+   "schema_id": "s0285",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT khmc, njye FROM khb WHERE gflx = '个人' ORDER BY kh_id"
+  },
+  {
+   "id": "s0285_d2_003",
+   "schema_id": "s0285",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT fphm, fplx, se FROM fpb WHERE fp_id IN (SELECT fp_id FROM fpqsb WHERE kh_id IN (SELECT kh_id FROM khb WHERE gflx = '行政事业单位') AND sqrq >= '2025-01-01' AND sqrq < '2026-01-01') ORDER BY fp_id"
+  },
+  {
+   "id": "s0285_d2_014",
+   "schema_id": "s0285",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT f.fphm, f.kprq, r.hcyy FROM fpb f JOIN hcb r ON f.fp_id = r.fp_id WHERE r.hcyy = '红冲认证' ORDER BY f.kprq, f.fp_id"
+  },
+  {
+   "id": "s0285_d2_015",
+   "schema_id": "s0285",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT f.fphm, y.yjfs, y.yjzt FROM yjjlb y JOIN fpb f ON y.fp_id = f.fp_id WHERE y.yjrq >= '2026-01-01' ORDER BY y.yjrq"
+  },
+  {
+   "id": "s0285_d3_018",
+   "schema_id": "s0285",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT skfs, COUNT(*) AS bs, SUM(skje) AS hj FROM skjlb GROUP BY skfs ORDER BY COUNT(*) DESC, skfs"
+  },
+  {
+   "id": "s0285_d4_020",
+   "schema_id": "s0285",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT fphm, kprq, hjje FROM fpb WHERE kprq >= '2026-01-01' AND kprq < '2027-01-01' AND hjje = (SELECT MAX(hjje) FROM fpb WHERE kprq >= '2026-01-01' AND kprq < '2027-01-01') ORDER BY fp_id"
+  },
+  {
+   "id": "s0285_d4_022",
+   "schema_id": "s0285",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT khmc, gflx, njye FROM khb WHERE njye > (SELECT AVG(njye) FROM khb) ORDER BY njye DESC"
+  },
+  {
+   "id": "s0285_d5_011",
+   "schema_id": "s0285",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT k.khmc, SUM(f.hjje) AS hj, RANK() OVER (ORDER BY SUM(f.hjje) DESC) AS mc FROM fpb f JOIN khb k ON f.kh_id = k.kh_id GROUP BY k.kh_id, k.khmc ORDER BY mc, k.kh_id"
+  },
+  {
+   "id": "s0286_d1_013",
+   "schema_id": "s0286",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT nickname, city FROM \"漂友表\" WHERE join_date >= '2025-01-01' AND join_date < '2026-01-01' ORDER BY join_date"
+  },
+  {
+   "id": "s0286_d3_006",
+   "schema_id": "s0286",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT handover_way, COUNT(*) AS cs, AVG(reading_days) AS pjts FROM \"流转记录表\" WHERE handover_date >= '2025-01-01' AND handover_date < '2026-01-01' GROUP BY handover_way ORDER BY handover_way"
+  },
+  {
+   "id": "s0286_d4_010",
+   "schema_id": "s0286",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.title, b.list_price FROM \"漂流书表\" b JOIN \"漂友表\" d ON b.owner_id = d.drifter_id WHERE d.nickname = (SELECT nickname FROM \"漂友表\" ORDER BY credit_score DESC LIMIT 1) ORDER BY b.book_id"
+  },
+  {
+   "id": "s0286_d4_021",
+   "schema_id": "s0286",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "WITH p AS (SELECT DISTINCT from_id AS fid FROM \"流转记录表\" WHERE handover_date >= '2025-01-01' AND handover_date <= '2025-12-31') SELECT f.nickname, f.credit_score FROM p JOIN \"漂友表\" f ON f.drifter_id = p.fid ORDER BY f.drifter_id"
+  },
+  {
+   "id": "s0286_d5_012",
+   "schema_id": "s0286",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT nickname, join_date, released_count, SUM(released_count) OVER (ORDER BY join_date, drifter_id) AS lj FROM \"漂友表\" ORDER BY join_date, drifter_id"
+  },
+  {
+   "id": "s0287_d1_013",
+   "schema_id": "s0287",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT wz, dl, zt FROM msb WHERE dl < 20 ORDER BY ms_id"
+  },
+  {
+   "id": "s0287_d2_014",
+   "schema_id": "s0287",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT m.wz, p.qssj, p.zzsj, y.xm FROM mmglb p JOIN msb m ON p.ms_id = m.ms_id JOIN yhb y ON p.czry_id = y.yh_id WHERE p.yt = '装修施工' ORDER BY p.mm_id"
+  },
+  {
+   "id": "s0287_d2_015",
+   "schema_id": "s0287",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT m.wz, y.xm, s.zt FROM syqxb s JOIN msb m ON s.ms_id = m.ms_id JOIN yhb y ON s.yh_id = y.yh_id WHERE s.zt IN ('已撤销', '已过期') ORDER BY s.qx_id"
+  },
+  {
+   "id": "s0287_d3_005",
+   "schema_id": "s0287",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT bjlx, COUNT(*) AS ts, AVG(clsj) AS pj FROM bjjlb GROUP BY bjlx ORDER BY ts DESC, bjlx"
+  },
+  {
+   "id": "s0287_d3_016",
+   "schema_id": "s0287",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xh, COUNT(*), AVG(dl) FROM msb GROUP BY xh ORDER BY COUNT(*) DESC, xh"
+  },
+  {
+   "id": "s0287_d3_018",
+   "schema_id": "s0287",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT cljg, COUNT(*) FROM bjjlb WHERE bjrq >= '2026-01-01' GROUP BY cljg ORDER BY COUNT(*) DESC, cljg"
+  },
+  {
+   "id": "s0287_d4_009",
+   "schema_id": "s0287",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT m.xh, k.kj_id, k.xysc, ROUND(AVG(k.xysc) OVER (PARTITION BY k.ms_id), 2) AS pj FROM kjjlb k JOIN msb m ON k.ms_id = m.ms_id WHERE k.xysc > (SELECT AVG(k2.xysc) OVER (PARTITION BY k2.ms_id) FROM kjjlb k2 WHERE k2.kj_id = k.kj_id) ORDER BY k.kj_id"
+  },
+  {
+   "id": "s0287_d4_010",
+   "schema_id": "s0287",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT m.wz, x.xqmc, m.dl FROM msb m JOIN xqb x ON m.xq_id = x.xq_id WHERE m.dl = (SELECT MIN(dl) FROM msb)"
+  },
+  {
+   "id": "s0287_d4_020",
+   "schema_id": "s0287",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "WITH sg AS (SELECT qxjb FROM syqxb WHERE yxqz = '2099-12-31' AND zt = '生效中') SELECT qxjb, COUNT(*) FROM sg GROUP BY qxjb ORDER BY qxjb"
+  },
+  {
+   "id": "s0287_d5_024",
+   "schema_id": "s0287",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT bj_id, bjlx, clsj, RANK() OVER (ORDER BY clsj) AS mc FROM bjjlb ORDER BY mc, bj_id"
+  },
+  {
+   "id": "s0288_d1_013",
+   "schema_id": "s0288",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT device_type, bind_date FROM tracking_devices WHERE status IN ('拆除告警', '离线') ORDER BY device_id"
+  },
+  {
+   "id": "s0288_d2_003",
+   "schema_id": "s0288",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT p.name, v.violation_date, v.penalty FROM violation_records v JOIN correction_persons p ON v.person_id = p.person_id WHERE v.violation_type = '擅自离开所居住市县' ORDER BY v.violation_id"
+  },
+  {
+   "id": "s0288_d2_015",
+   "schema_id": "s0288",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT t.device_type, t.bind_date, p.name FROM tracking_devices t JOIN correction_persons p ON t.person_id = p.person_id WHERE t.bind_date >= '2026-01-01' AND t.bind_date <= '2026-12-31' ORDER BY t.device_id"
+  },
+  {
+   "id": "s0288_d3_005",
+   "schema_id": "s0288",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT violation_type, COUNT(*), SUM(deduct_points) FROM violation_records GROUP BY violation_type ORDER BY COUNT(*) DESC, violation_type"
+  },
+  {
+   "id": "s0288_d4_020",
+   "schema_id": "s0288",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "WITH wsh AS (SELECT person_id, report_date, report_type, review_status FROM monthly_reports WHERE report_date >= '2026-01-01' AND review_status <> '已逾期') SELECT p.name, w.report_date, w.report_type, w.review_status FROM wsh w JOIN correction_persons p ON p.person_id = w.person_id ORDER BY w.report_date, p.person_id"
+  },
+  {
+   "id": "s0288_d4_021",
+   "schema_id": "s0288",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT p.name, o.office_name, g.assessment_score FROM risk_grading g JOIN correction_persons p ON g.person_id = p.person_id JOIN judicial_offices o ON p.office_id = o.office_id WHERE g.assessment_score = (SELECT MIN(assessment_score) FROM risk_grading) ORDER BY g.grade_id"
+  },
+  {
+   "id": "s0288_d5_011",
+   "schema_id": "s0288",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT name, community_hours_required, RANK() OVER (ORDER BY community_hours_required DESC) AS mc FROM correction_persons ORDER BY mc, person_id"
+  },
+  {
+   "id": "s0288_d5_012",
+   "schema_id": "s0288",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT report_id, report_date, word_count, SUM(word_count) OVER (ORDER BY report_date, report_id) AS ljz FROM monthly_reports ORDER BY report_date, report_id"
+  },
+  {
+   "id": "s0289_d1_001",
+   "schema_id": "s0289",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT \"门店名称\", \"所在城市\" FROM \"门店表\" WHERE \"日均外卖单量\" >= 250 ORDER BY \"日均外卖单量\" DESC, \"门店ID\""
+  },
+  {
+   "id": "s0289_d2_003",
+   "schema_id": "s0289",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT o.\"订单ID\", o.\"订单金额\", o.\"订单状态\" FROM \"订单表\" o JOIN \"骑手表\" q ON o.\"骑手ID\" = q.\"骑手ID\" WHERE q.\"姓名\" = '张启帆' AND o.\"下单日期\" >= '2026-01-01' ORDER BY o.\"下单日期\", o.\"订单ID\""
+  },
+  {
+   "id": "s0289_d2_015",
+   "schema_id": "s0289",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT o.\"订单ID\", o.\"下单日期\", q.\"姓名\", q.\"所属站点\" FROM \"订单表\" o JOIN \"骑手表\" q ON o.\"骑手ID\" = q.\"骑手ID\" WHERE o.\"下单日期\" >= '2025-01-01' AND o.\"下单日期\" < '2026-01-01' ORDER BY o.\"下单日期\", o.\"订单ID\""
+  },
+  {
+   "id": "s0289_d3_018",
+   "schema_id": "s0289",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"所属站点\", AVG(\"服务分\") FROM \"骑手表\" GROUP BY \"所属站点\" ORDER BY AVG(\"服务分\") DESC, \"所属站点\""
+  },
+  {
+   "id": "s0289_d4_008",
+   "schema_id": "s0289",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT f.\"封签编号\", f.\"封签状态\" FROM \"封签表\" f WHERE f.\"封签ID\" NOT IN (SELECT \"封签ID\" FROM \"核验记录表\") ORDER BY f.\"封签ID\""
+  },
+  {
+   "id": "s0289_d4_009",
+   "schema_id": "s0289",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT o.\"订单ID\", o.\"订单金额\", m.\"门店名称\" FROM \"订单表\" o JOIN \"门店表\" m ON o.\"门店ID\" = m.\"门店ID\" WHERE o.\"订单金额\" > (SELECT AVG(o2.\"订单金额\") FROM \"订单表\" o2 WHERE o2.\"门店ID\" = o.\"门店ID\") ORDER BY o.\"订单ID\""
+  },
+  {
+   "id": "s0289_d5_011",
+   "schema_id": "s0289",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"姓名\", \"服务分\", RANK() OVER (ORDER BY \"服务分\" DESC) AS \"名次\" FROM \"骑手表\" ORDER BY \"名次\", \"骑手ID\""
+  },
+  {
+   "id": "s0290_d1_001",
+   "schema_id": "s0290",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"姓名\", balance FROM \"读者表\" WHERE member_level = '金卡' ORDER BY balance DESC"
+  },
+  {
+   "id": "s0290_d2_002",
+   "schema_id": "s0290",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT r.reader_id, r.res_date, r.minutes FROM \"预约表\" r JOIN \"朗读亭表\" b ON r.booth_id = b.booth_id WHERE b.\"馆区\" = '滨江分馆' ORDER BY r.reservation_id"
+  },
+  {
+   "id": "s0290_d2_003",
+   "schema_id": "s0290",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT w.title, m.author FROM \"录音作品表\" w JOIN \"素材表\" m ON w.material_id = m.material_id WHERE w.is_public = '是' ORDER BY w.work_id"
+  },
+  {
+   "id": "s0290_d3_005",
+   "schema_id": "s0290",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT reader_type, COUNT(*), SUM(balance) FROM \"读者表\" GROUP BY reader_type ORDER BY reader_type"
+  },
+  {
+   "id": "s0290_d3_006",
+   "schema_id": "s0290",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT b.\"馆区\", COUNT(*) AS \"预约次数\", SUM(r.minutes) AS \"分钟合计\" FROM \"预约表\" r JOIN \"朗读亭表\" b ON r.booth_id = b.booth_id WHERE r.res_date >= '2025-01-01' AND r.res_date < '2026-01-01' GROUP BY b.\"馆区\" ORDER BY \"预约次数\" DESC, \"馆区\""
+  },
+  {
+   "id": "s0290_d4_010",
+   "schema_id": "s0290",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT w.title, COUNT(*) AS cs FROM \"展播记录表\" s JOIN \"录音作品表\" w ON s.work_id = w.work_id GROUP BY w.work_id, w.title HAVING COUNT(*) = (SELECT MAX(c) FROM (SELECT COUNT(*) AS c FROM \"展播记录表\" GROUP BY work_id)) ORDER BY w.work_id"
+  },
+  {
+   "id": "s0290_d4_022",
+   "schema_id": "s0290",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "WITH zx AS (SELECT booth_id, MAX(report_date) AS zj FROM \"故障工单表\" GROUP BY booth_id) SELECT b.booth_no, b.\"馆区\", zx.zj FROM zx JOIN \"朗读亭表\" b ON b.booth_id = zx.booth_id ORDER BY zx.zj, b.booth_id"
+  },
+  {
+   "id": "s0290_d5_011",
+   "schema_id": "s0290",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT w.title, COUNT(*) AS \"点赞数\", RANK() OVER (ORDER BY COUNT(*) DESC) AS \"名次\" FROM \"录音作品表\" w LEFT JOIN \"作品点赞表\" l ON l.work_id = w.work_id GROUP BY w.work_id, w.title ORDER BY \"名次\", w.work_id"
+  },
+  {
+   "id": "s0290_d5_023",
+   "schema_id": "s0290",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.title, s.author, SUM(w.duration_seconds) AS zc, RANK() OVER (ORDER BY SUM(w.duration_seconds) DESC) AS mc FROM \"素材表\" s LEFT JOIN \"录音作品表\" w ON w.material_id = s.material_id GROUP BY s.material_id ORDER BY mc, s.material_id"
+  },
+  {
+   "id": "s0291_d1_013",
+   "schema_id": "s0291",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT zjmc, zjlx, dqbb FROM zjkb WHERE syqx = '会员专享' ORDER BY zj_id"
+  },
+  {
+   "id": "s0291_d2_015",
+   "schema_id": "s0291",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.dpmc, a.xdrq, d.mbmc, e.xsje FROM ddb a JOIN dpb b ON a.dp_id = b.dp_id JOIN ddmxb e ON e.dd_id = a.dd_id JOIN zxmb d ON e.mb_id = d.mb_id WHERE a.xdrq >= '2025-01-01' AND a.xdrq <= '2025-12-31' ORDER BY a.xdrq, e.mx_id"
+  },
+  {
+   "id": "s0291_d3_005",
+   "schema_id": "s0291",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT cljg, COUNT(*) AS ds, SUM(thje) AS zje FROM shjlb GROUP BY cljg ORDER BY cljg"
+  },
+  {
+   "id": "s0291_d3_006",
+   "schema_id": "s0291",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT zffs, SUM(zfje) AS hj FROM zflsb WHERE zfzt = '成功' GROUP BY zffs ORDER BY hj DESC"
+  },
+  {
+   "id": "s0291_d3_016",
+   "schema_id": "s0291",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT sshy, COUNT(*) AS ds, AVG(zjmbs) AS pj FROM dpb GROUP BY sshy ORDER BY sshy"
+  },
+  {
+   "id": "s0291_d3_017",
+   "schema_id": "s0291",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT bbzt, COUNT(*), AVG(yms) FROM mbbb GROUP BY bbzt ORDER BY bbzt"
+  },
+  {
+   "id": "s0291_d4_019",
+   "schema_id": "s0291",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "WITH pj AS (SELECT b.dpjb, AVG(a.yjje) AS pj FROM dzztb a JOIN dpb b ON a.dp_id = b.dp_id GROUP BY b.dpjb) SELECT a.dz_id, b.dpmc, a.yjje FROM dzztb a JOIN dpb b ON a.dp_id = b.dp_id JOIN pj ON pj.dpjb = b.dpjb WHERE a.yjje > pj.pj ORDER BY a.dz_id"
+  },
+  {
+   "id": "s0291_d5_023",
+   "schema_id": "s0291",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.dpmc, z.xdrq, z.ddje FROM (SELECT dp_id, xdrq, ddje, ROW_NUMBER() OVER (PARTITION BY dp_id ORDER BY xdrq DESC, dd_id DESC) AS rn FROM ddb) z JOIN dpb b ON b.dp_id = z.dp_id WHERE z.rn = 1 ORDER BY z.dp_id"
+  },
+  {
+   "id": "s0292_d2_002",
+   "schema_id": "s0292",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT st.name AS student_name, c.name AS counselor_name, s.slot_date FROM appointments a JOIN students st ON a.student_id = st.student_id JOIN schedule_slots s ON a.slot_id = s.slot_id JOIN counselors c ON s.counselor_id = c.counselor_id WHERE a.status = '已完成' AND s.slot_date >= '2026-03-01' AND s.slot_date < '2026-04-01' ORDER BY s.slot_date, a.appointment_id"
+  },
+  {
+   "id": "s0292_d2_003",
+   "schema_id": "s0292",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT s.name, sc.scale_name, r.total_score, r.taken_date FROM assessment_results r JOIN students s ON r.student_id = s.student_id JOIN assessment_scales sc ON r.scale_id = sc.scale_id WHERE s.risk_level = '高风险' ORDER BY r.taken_date, r.result_id"
+  },
+  {
+   "id": "s0292_d3_005",
+   "schema_id": "s0292",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT risk_level, COUNT(*) AS rs FROM students GROUP BY risk_level ORDER BY rs DESC, risk_level"
+  },
+  {
+   "id": "s0292_d3_006",
+   "schema_id": "s0292",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT category, COUNT(*) AS \"条数\", AVG(duration_minutes) AS \"平均分钟\" FROM session_notes WHERE follow_up_needed = 'yes' GROUP BY category ORDER BY category"
+  },
+  {
+   "id": "s0292_d3_016",
+   "schema_id": "s0292",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT college, COUNT(*) AS rs FROM students GROUP BY college ORDER BY rs DESC, college"
+  },
+  {
+   "id": "s0292_d4_007",
+   "schema_id": "s0292",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT st.name, r.total_score, r.taken_date FROM assessment_results r JOIN students st ON r.student_id = st.student_id WHERE r.taken_date = (SELECT MAX(r2.taken_date) FROM assessment_results r2 WHERE r2.student_id = r.student_id) ORDER BY st.name, r.result_id"
+  },
+  {
+   "id": "s0292_d4_009",
+   "schema_id": "s0292",
+   "difficulty": 4,
+   "naming": "en",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT name FROM students WHERE student_id IN (SELECT student_id FROM appointments WHERE channel = '辅导员转介') AND student_id IN (SELECT student_id FROM appointments WHERE channel = '线上预约' AND booked_at >= '2026-01-01') ORDER BY student_id"
+  },
+  {
+   "id": "s0292_d5_011",
+   "schema_id": "s0292",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT sc.scale_name, COUNT(*) AS \"使用次数\", RANK() OVER (ORDER BY COUNT(*) DESC) AS \"名次\" FROM assessment_results r JOIN assessment_scales sc ON r.scale_id = sc.scale_id GROUP BY sc.scale_id, sc.scale_name ORDER BY COUNT(*) DESC, sc.scale_id"
+  },
+  {
+   "id": "s0293_d1_001",
+   "schema_id": "s0293",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, zc, scds FROM ysb WHERE zszt = '停诊'"
+  },
+  {
+   "id": "s0293_d1_013",
+   "schema_id": "s0293",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT xm, nl, zd FROM hzb WHERE hzlb = '慢病长处方' ORDER BY hz_id"
+  },
+  {
+   "id": "s0293_d2_002",
+   "schema_id": "s0293",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT h.xm, w.wzkssj, w.wzzt FROM wdjlb w JOIN hzb h ON w.hz_id = h.hz_id WHERE w.wzfs = '图文' ORDER BY w.wzkssj, w.wz_id"
+  },
+  {
+   "id": "s0293_d3_005",
+   "schema_id": "s0293",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT wzfs, COUNT(*) AS ds FROM wdjlb WHERE wzkssj >= '2026-01-01' AND wzkssj < '2027-01-01' AND wzzt = '已完成' GROUP BY wzfs ORDER BY ds DESC, wzfs"
+  },
+  {
+   "id": "s0293_d3_006",
+   "schema_id": "s0293",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT ypmc, SUM(sl) AS zsl FROM cfmxb GROUP BY ypmc HAVING SUM(sl) >= 3 ORDER BY zsl DESC, ypmc"
+  },
+  {
+   "id": "s0293_d3_017",
+   "schema_id": "s0293",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT fjlx, COUNT(*) AS fs, AVG(wjdx) AS pjdx FROM blfjb GROUP BY fjlx ORDER BY fs DESC, fjlx"
+  },
+  {
+   "id": "s0294_d1_013",
+   "schema_id": "s0294",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"仓单ID\", \"质物名称\", \"评估价值\" FROM \"质物仓单表\" WHERE \"评估价值\" < 1000 ORDER BY \"评估价值\", \"仓单ID\""
+  },
+  {
+   "id": "s0294_d2_003",
+   "schema_id": "s0294",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT c.\"仓库名称\", c.\"所在城市\", a.\"质物名称\" FROM \"质物仓单表\" a JOIN \"监管仓库表\" c ON a.\"仓库ID\" = c.\"仓库ID\" WHERE a.\"仓单状态\" = '部分置换' ORDER BY a.\"仓单ID\""
+  },
+  {
+   "id": "s0294_d2_015",
+   "schema_id": "s0294",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT a.\"质物名称\", a.\"质物类别\", b.\"企业名称\" FROM \"质物仓单表\" a JOIN \"出质企业表\" b ON a.\"企业ID\" = b.\"企业ID\" WHERE a.\"仓单状态\" IN ('已解除', '已处置') ORDER BY a.\"仓单ID\""
+  },
+  {
+   "id": "s0294_d3_017",
+   "schema_id": "s0294",
+   "difficulty": 3,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"作业类型\", COUNT(*) FROM \"监管作业表\" WHERE \"作业日期\" >= '2025-01-01' AND \"作业日期\" < '2026-01-01' GROUP BY \"作业类型\" ORDER BY COUNT(*) DESC, \"作业类型\""
+  },
+  {
+   "id": "s0294_d4_010",
+   "schema_id": "s0294",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT (SELECT SUM(\"评估价值\") FROM \"质物仓单表\" WHERE \"企业ID\" = (SELECT \"企业ID\" FROM \"出质企业表\" WHERE \"合作银行\" = '建设银行城南支行')) * 2 AS \"合计\""
+  },
+  {
+   "id": "s0294_d4_019",
+   "schema_id": "s0294",
+   "difficulty": 4,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"仓单ID\", \"质物类别\", \"评估价值\" FROM \"质物仓单表\" z WHERE \"评估价值\" > (SELECT AVG(\"评估价值\") FROM \"质物仓单表\" z2 WHERE z2.\"质物类别\" = z.\"质物类别\") ORDER BY \"仓单ID\""
+  },
+  {
+   "id": "s0294_d5_022",
+   "schema_id": "s0294",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"作业类型\", MAX(\"作业吨数\") AS zd, RANK() OVER (ORDER BY MAX(\"作业吨数\") DESC) AS pm FROM \"监管作业表\" GROUP BY \"作业类型\" ORDER BY pm, \"作业类型\""
+  },
+  {
+   "id": "s0294_d5_023",
+   "schema_id": "s0294",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"质物类别\", \"质物名称\", \"评估价值\", ROW_NUMBER() OVER (PARTITION BY \"质物类别\" ORDER BY \"评估价值\" DESC, \"仓单ID\" DESC) AS mc FROM \"质物仓单表\" ORDER BY \"质物类别\", mc"
+  },
+  {
+   "id": "s0295_d1_001",
+   "schema_id": "s0295",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT dwmc, sshy, zczb FROM btzqyb WHERE zcd IN ('杭州', '苏州') ORDER BY dw_id"
+  },
+  {
+   "id": "s0295_d2_002",
+   "schema_id": "s0295",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.xmmc, a.dwmc, a.hzlx FROM tzxmb b JOIN btzqyb a ON a.dw_id = b.dw_id ORDER BY b.xm_id"
+  },
+  {
+   "id": "s0295_d2_003",
+   "schema_id": "s0295",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT x.xmmc, b.dwmc, f.fhje, f.fhrq FROM fljlb f JOIN tzxmb x ON f.xm_id = x.xm_id JOIN btzqyb b ON x.dw_id = b.dw_id WHERE f.dzzt = '已到账' ORDER BY f.fhrq"
+  },
+  {
+   "id": "s0295_d3_016",
+   "schema_id": "s0295",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT hzlx, SUM(zczb) AS zczhj FROM btzqyb GROUP BY hzlx ORDER BY zczhj DESC, hzlx"
+  },
+  {
+   "id": "s0295_d4_010",
+   "schema_id": "s0295",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT t.xmmc, t.tzje, s.hj FROM tzxmb t JOIN (SELECT xm_id, SUM(fhje) AS hj FROM fljlb GROUP BY xm_id) s ON t.xm_id = s.xm_id WHERE s.hj > (t.tzje * 0.2) ORDER BY s.hj DESC"
+  },
+  {
+   "id": "s0295_d4_021",
+   "schema_id": "s0295",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.xmmc, b.tzje, a.sshy FROM tzxmb b JOIN btzqyb a ON b.dw_id = a.dw_id WHERE b.tzje > (SELECT AVG(b2.tzje) FROM tzxmb b2 JOIN btzqyb a2 ON b2.dw_id = a2.dw_id WHERE a2.sshy = a.sshy) ORDER BY b.xm_id"
+  },
+  {
+   "id": "s0295_d4_022",
+   "schema_id": "s0295",
+   "difficulty": 4,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT a.dwmc, a.zczb, b.gzz FROM btzqyb a JOIN pgb b ON a.dw_id = b.dw_id WHERE a.dw_id IN (SELECT dw_id FROM pgb WHERE pgjl = '低于账面') ORDER BY b.pg_id"
+  },
+  {
+   "id": "s0295_d5_011",
+   "schema_id": "s0295",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT dwmc, zczb, RANK() OVER (ORDER BY zczb DESC) AS mc FROM btzqyb ORDER BY mc"
+  },
+  {
+   "id": "s0295_d5_024",
+   "schema_id": "s0295",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.xmmc, a.czrq, a.czje, ROW_NUMBER() OVER (PARTITION BY b.xm_id ORDER BY a.czrq, a.cz_id) AS xh FROM cjtzb a JOIN tzhtb h ON a.ht_id = h.ht_id JOIN tzxmb b ON h.xm_id = b.xm_id ORDER BY b.xm_id, xh"
+  },
+  {
+   "id": "s0296_d1_001",
+   "schema_id": "s0296",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT activity_name, city, budget FROM \"线下活动表\" WHERE activity_status = '筹备中'"
+  },
+  {
+   "id": "s0296_d1_013",
+   "schema_id": "s0296",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT fan_nickname, join_date, contribution_value FROM \"站员表\" WHERE duty = '美工组' ORDER BY member_id"
+  },
+  {
+   "id": "s0296_d2_003",
+   "schema_id": "s0296",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.station_name, s.leader, m.star_name FROM \"应援站表\" s JOIN \"明星表\" m ON s.star_id = m.star_id WHERE s.station_level = '一级站' ORDER BY s.station_id"
+  },
+  {
+   "id": "s0296_d2_014",
+   "schema_id": "s0296",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.fan_nickname, a.vote_count, a.vote_date FROM \"打投记录表\" a JOIN \"站员表\" b ON a.member_id = b.member_id WHERE a.channel = '代投平台' ORDER BY a.record_id"
+  },
+  {
+   "id": "s0296_d3_004",
+   "schema_id": "s0296",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT c.station_name, SUM(a.vote_count) AS hp FROM \"打投记录表\" a JOIN \"站员表\" b ON a.member_id = b.member_id JOIN \"应援站表\" c ON b.station_id = c.station_id WHERE a.vote_date >= '2024-01-01' GROUP BY c.station_id, c.station_name ORDER BY hp DESC"
+  },
+  {
+   "id": "s0296_d3_005",
+   "schema_id": "s0296",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT purpose, COUNT(*) AS ps, SUM(goal_amount) AS mb, SUM(raised_amount) AS sj FROM \"集资项目表\" GROUP BY purpose ORDER BY sj DESC"
+  },
+  {
+   "id": "s0296_d3_006",
+   "schema_id": "s0296",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT platform, COUNT(*) AS task_cnt FROM \"打投任务表\" GROUP BY platform ORDER BY task_cnt DESC, platform"
+  },
+  {
+   "id": "s0296_d4_019",
+   "schema_id": "s0296",
+   "difficulty": 4,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT station_name, leader FROM \"应援站表\" WHERE station_id IN (SELECT target_station_id FROM \"违规举报表\" WHERE handle_status = '已受理') ORDER BY station_id"
+  },
+  {
+   "id": "s0296_d5_011",
+   "schema_id": "s0296",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.station_name, r.rank_month, r.station_points, RANK() OVER (ORDER BY r.station_points DESC) AS mc FROM \"月度排行表\" r JOIN \"应援站表\" s ON r.station_id = s.station_id ORDER BY mc, r.rank_id"
+  },
+  {
+   "id": "s0297_d1_001",
+   "schema_id": "s0297",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT ldgbh, dlmc, ldgzt FROM ldgb WHERE gd < 10"
+  },
+  {
+   "id": "s0297_d1_013",
+   "schema_id": "s0297",
+   "difficulty": 1,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT clmc, kdsj, syfw FROM dzclb WHERE kdsd = '30%' ORDER BY cl_id"
+  },
+  {
+   "id": "s0297_d2_003",
+   "schema_id": "s0297",
+   "difficulty": 2,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT a.sbh, a.txzt, c.ldgbh, c.dlmc FROM kzqb a JOIN djb b ON a.dj_id = b.dj_id JOIN ldgb c ON b.ldg_id = c.ldg_id WHERE a.txzt IN ('离线', '弱信号') ORDER BY a.kzq_id"
+  },
+  {
+   "id": "s0297_d3_005",
+   "schema_id": "s0297",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT c.clmc, SUM(a.djnh) AS nh FROM dkjlb a JOIN dzclb c ON a.cl_id = c.cl_id WHERE a.dkrq >= '2026-02-01' GROUP BY a.cl_id, c.clmc ORDER BY nh DESC"
+  },
+  {
+   "id": "s0297_d3_016",
+   "schema_id": "s0297",
+   "difficulty": 3,
+   "naming": "pinyin",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT qx, COUNT(*) AS \"杆数\" FROM ldgb GROUP BY qx ORDER BY qx"
+  },
+  {
+   "id": "s0297_d5_011",
+   "schema_id": "s0297",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT dk_id, dj_id, dkrq, djnh, RANK() OVER (ORDER BY djnh DESC) AS mc FROM dkjlb ORDER BY mc, dk_id"
+  },
+  {
+   "id": "s0297_d5_012",
+   "schema_id": "s0297",
+   "difficulty": 5,
+   "naming": "pinyin",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT dj_id, dkrq, djnh, ROW_NUMBER() OVER (PARTITION BY dj_id ORDER BY dkrq, dk_id) AS xh FROM dkjlb ORDER BY dj_id, xh"
+  },
+  {
+   "id": "s0298_d1_001",
+   "schema_id": "s0298",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT segment_name, river_name, length_km FROM river_segments WHERE length_km > 7 ORDER BY segment_id"
+  },
+  {
+   "id": "s0298_d1_013",
+   "schema_id": "s0298",
+   "difficulty": 1,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT chief_name, phone, appointed_date FROM river_chiefs WHERE chief_title = '村级河长' ORDER BY chief_id"
+  },
+  {
+   "id": "s0298_d2_015",
+   "schema_id": "s0298",
+   "difficulty": 2,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.segment_name, s.river_name, f.found_date FROM found_issues f JOIN patrol_records p ON f.patrol_id = p.patrol_id JOIN patrol_plans pl ON p.plan_id = pl.plan_id JOIN river_segments s ON pl.segment_id = s.segment_id WHERE f.issue_type = '非法排污' AND f.found_date >= '2026-01-01' ORDER BY f.found_date"
+  },
+  {
+   "id": "s0298_d3_004",
+   "schema_id": "s0298",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT s.river_name, COUNT(*) AS cs, AVG(a.ammonia_nitrogen) AS pjan FROM water_quality_samples a JOIN river_segments s ON a.segment_id = s.segment_id GROUP BY s.river_name ORDER BY pjan DESC, s.river_name"
+  },
+  {
+   "id": "s0298_d3_018",
+   "schema_id": "s0298",
+   "difficulty": 3,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT COUNT(*) AS zs, SUM(verify_result = '属实') AS ss FROM public_reports WHERE report_date >= '2026-01-01'"
+  },
+  {
+   "id": "s0298_d5_012",
+   "schema_id": "s0298",
+   "difficulty": 5,
+   "naming": "en",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT segment_id, sample_date, ammonia_nitrogen, SUM(ammonia_nitrogen) OVER (PARTITION BY segment_id ORDER BY sample_date, sample_id) AS lj FROM water_quality_samples ORDER BY segment_id, sample_date"
+  },
+  {
+   "id": "s0299_d1_001",
+   "schema_id": "s0299",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"样品名称\", \"样品类别\", \"样品重量\" FROM \"样品登记表\" WHERE \"样品重量\" > 2 ORDER BY \"样品重量\" DESC, \"样品ID\""
+  },
+  {
+   "id": "s0299_d1_013",
+   "schema_id": "s0299",
+   "difficulty": 1,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"任务名称\", \"抽样范围\", \"计划日期\", \"抽样份数\" FROM \"抽样任务表\" WHERE \"负责人\" = '林品言' ORDER BY \"任务ID\""
+  },
+  {
+   "id": "s0299_d2_003",
+   "schema_id": "s0299",
+   "difficulty": 2,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT b.\"样品名称\", a.\"检测项目\", a.\"检测结论\", a.\"报告日期\" FROM \"检测报告表\" a JOIN \"样品登记表\" b ON a.\"样品ID\" = b.\"样品ID\" WHERE b.\"来源门店\" = '江宁万达店' ORDER BY a.\"报告日期\", a.\"报告ID\""
+  },
+  {
+   "id": "s0299_d5_011",
+   "schema_id": "s0299",
+   "difficulty": 5,
+   "naming": "cn",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"任务ID\", \"样品名称\", \"采样日期\", ROW_NUMBER() OVER (PARTITION BY \"任务ID\" ORDER BY \"采样日期\", \"样品ID\") AS \"序号\" FROM \"样品登记表\" ORDER BY \"任务ID\", \"序号\""
+  },
+  {
+   "id": "s0300_d1_013",
+   "schema_id": "s0300",
+   "difficulty": 1,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"案卷题名\", \"年度\", \"载体类型\" FROM archive_files WHERE \"保存状况\" = '已数字化' ORDER BY file_id"
+  },
+  {
+   "id": "s0300_d2_002",
+   "schema_id": "s0300",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT c.\"案卷题名\", b.\"全宗名称\", a.\"借出日期\" FROM archive_loans a JOIN archive_files c ON a.file_id = c.file_id JOIN fonds b ON c.fonds_id = b.fonds_id WHERE a.\"利用状态\" = '未归还' ORDER BY a.\"借出日期\""
+  },
+  {
+   "id": "s0300_d2_003",
+   "schema_id": "s0300",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": false,
+   "error": "",
+   "pred_sql": "SELECT l.\"利用者姓名\", f.\"案卷题名\", f.fonds_id, l.\"借出日期\" FROM archive_loans l JOIN archive_files f ON l.file_id = f.file_id WHERE l.\"利用状态\" = '逾期' ORDER BY l.\"借出日期\", l.loan_id"
+  },
+  {
+   "id": "s0300_d2_015",
+   "schema_id": "s0300",
+   "difficulty": 2,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT a.\"利用者姓名\", a.\"利用用途\", c.\"案卷题名\", a.\"借出日期\" FROM archive_loans a JOIN archive_files c ON a.file_id = c.file_id WHERE a.\"借出日期\" >= '2025-01-01' ORDER BY a.\"借出日期\", a.loan_id"
+  },
+  {
+   "id": "s0300_d3_004",
+   "schema_id": "s0300",
+   "difficulty": 3,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"承包商\", COUNT(*) AS jss, AVG(\"扫描分辨率\") AS pjfb FROM digitization_tasks WHERE \"扫描分辨率\" IS NOT NULL GROUP BY \"承包商\" ORDER BY jss DESC, \"承包商\""
+  },
+  {
+   "id": "s0300_d5_011",
+   "schema_id": "s0300",
+   "difficulty": 5,
+   "naming": "mixed",
+   "ok": true,
+   "error": "",
+   "pred_sql": "SELECT \"展览名称\", \"展览主题\", \"参观人次\", RANK() OVER (ORDER BY \"参观人次\" DESC) AS mc FROM exhibitions ORDER BY mc"
+  }
+ ]
+}

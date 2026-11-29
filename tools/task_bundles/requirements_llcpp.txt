@@ -1,0 +1,3 @@
+# T-EXP-LLCPP 只需要 tokenizer 渲染 + EX 评测，不装训练栈
+transformers
+tokenizers
