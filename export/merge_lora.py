@@ -6,8 +6,8 @@ LoRA delta 直接加进 fp16 权重，save_pretrained 落 safetensors。
 
 用法：
   .venv/Scripts/python export/merge_lora.py \
-      --model Qwen/Qwen3-1.7B --adapter <data-drive>/checkpoints/smoke-sft \
-      --out <data-drive>/export/smoke-merged
+      --model Qwen/Qwen3-1.7B --adapter checkpoints/smoke-sft \
+      --out export/smoke-merged
 
 提示：模型加载前确认 HF_HOME 对（setx 不传导已开 shell）；离线跑加 HF_HUB_OFFLINE=1。
 """

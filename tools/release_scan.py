@@ -42,7 +42,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # ---------- 常量与 pattern（全部是类别，不含具体 IOC） ----------
 
 # gitignore 门禁默认敏感路径（本项目约定，.gitignore 即本项目文件，写死成立）
-DEFAULT_SENSITIVE_PATHS = [".env", "dashboard", "skills", "internal-docs", "task_*"]
+DEFAULT_SENSITIVE_PATHS = [".env"]  # 项目自有敏感路径另经 --sensitive-paths 传入（不入库）
 
 # 公网形态 IPv4：词边界 + 防止从 1.2.3.4.5 / v1.2.3.4 中段截取
 IPV4_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:\.\d{1,3}){3})(?![\w.])")

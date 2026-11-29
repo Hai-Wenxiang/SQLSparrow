@@ -60,7 +60,7 @@ class TestVal238AnchorsRetired:
 
     def test_retired_story_still_holds_in_archive(self):
         # 存证内部的自洽：基座 < v1 < v1.5 < M1 < GRPO（历史故事不被改写）
-        # 退役档案移私有区后：本机保留副本时才校验
+        # 退役档案移私有区后：本地保留副本时才校验
         files = ["baseline-qwen3-1.7b-zeroshot-m1val238.json", "sft-v1-newval238.json",
                  "sft-v15-newval238.json", "m1-plain-full-val716.json", "grpo-m1-val238.json"]
         if not all((RESULTS / f).exists() for f in files):

@@ -15,15 +15,15 @@
 
 用法（50 步微冒烟，验证奖励链路/显存水位）：
   .venv/Scripts/python train/grpo.py \
-      --model Qwen/Qwen3-1.7B --adapter <data-drive>/checkpoints/smoke-sft \
+      --model Qwen/Qwen3-1.7B --adapter checkpoints/smoke-sft \
       --data tests/fixtures/smoke_train.jsonl --corpus-dir tests/fixtures/smoke_corpus \
-      --out <data-drive>/checkpoints/smoke-grpo --max-steps 50
+      --out checkpoints/smoke-grpo --max-steps 50
 
 用法（全量，阶段 2 SFT v1 出来后）：
   .venv/Scripts/python train/grpo.py \
-      --model Qwen/Qwen3-1.7B --adapter <data-drive>/checkpoints/sft-v1 \
+      --model Qwen/Qwen3-1.7B --adapter checkpoints/sft-v1 \
       --data data/out/train/train.jsonl --corpus-dir data/schemas/corpus \
-      --out <data-drive>/checkpoints/grpo-v1 --num-generations 8
+      --out checkpoints/grpo-v1 --num-generations 8
 
 提示：tokenizer/模型加载前先确认 HF_HOME 在 shell 里可见（setx 不传导已开 shell），
 离线跑加 HF_HUB_OFFLINE=1。

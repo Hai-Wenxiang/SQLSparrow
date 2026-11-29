@@ -13,13 +13,13 @@
   .venv/Scripts/python train/sft.py \
       --data tests/fixtures/smoke_train.jsonl \
       --corpus-dir tests/fixtures/smoke_corpus \
-      --out <data-drive>/checkpoints/smoke-sft \
+      --out checkpoints/smoke-sft \
       --max-steps 500 --seq-len 512 --batch-size 4 --demo
 
 用法（全量，阶段 1 数据就绪后）：
   .venv/Scripts/python train/sft.py \
       --data data/out/train/train.jsonl --corpus-dir data/schemas/corpus \
-      --out <data-drive>/checkpoints/sft-v1 --epochs 3 --seq-len 2048
+      --out checkpoints/sft-v1 --epochs 3 --seq-len 2048
 
 用法（长任务分段跑，效果与连续跑一致）：每段同一条命令 + --resume，
 段末 max-hours 在步边界停车并已存 checkpoint（含优化器/调度器/RNG）：

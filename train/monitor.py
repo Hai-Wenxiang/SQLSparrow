@@ -8,7 +8,7 @@
      ——知乎长文与 README 的素材直接从这里出图。
 
 用法：
-  .venv/Scripts/python train/monitor.py <data-drive>/checkpoints/smoke-grpo-base
+  .venv/Scripts/python train/monitor.py checkpoints/smoke-grpo-base
   .venv/Scripts/python train/monitor.py <dir> --png curve.png
 """
 from __future__ import annotations

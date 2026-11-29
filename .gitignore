@@ -61,4 +61,4 @@ task_T-*/
 checking_dir/
 
 # 发布安全走查：内部运维文档（2026-11-29 走查 P0/P1）
-internal-docs/
+.local-archive/

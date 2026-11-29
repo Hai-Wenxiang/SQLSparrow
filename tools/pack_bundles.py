@@ -294,7 +294,7 @@ def _find_qwen17b_dir() -> Path:
     """本地 hf-cache 里的 Qwen3-1.7B 快照（tokenizer 文件来源）。"""
     import os
     for base in [os.environ.get("HF_HOME", ""), str(Path.home() / ".cache" / "huggingface"),
-                 "<data-drive>/hf_cache", "<data-drive>/hf_cache"]:
+                 os.environ.get("HF_HOME", ""), os.path.expanduser("~/.cache/huggingface")]:
         if not base:
             continue
         hits = list(Path(base).glob("**/models--Qwen--Qwen3-1.7B/snapshots/*"))

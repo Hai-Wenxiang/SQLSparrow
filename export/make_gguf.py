@@ -7,9 +7,9 @@
 
 用法：
   .venv/Scripts/python export/make_gguf.py \
-      --hf-dir <data-drive>/export/smoke-merged \
-      --tools <data-drive>/tools/llama.cpp \
-      --out <data-drive>/export/sparrowsql-smoke-Q4_K_M.gguf
+      --hf-dir export/smoke-merged \
+      --tools tools/llama.cpp \
+      --out export/sparrowsql-smoke-Q4_K_M.gguf
 
 产物：--out（Q4_K_M）与同名 -f16.gguf（中间件，验证后可删）。
 """
